@@ -240,7 +240,7 @@
         <h2>Play Chase</h2>
         <div class="desc3"><p><b>Story</b>On March 13th, 2020, Chase's plane goes down over East Africa and he wakes up a million years in the past.</p><p><b>Gameplay</b>Run, jump, swing on vines and smash through a rhythm runner that races from the Big Bang to the present day.</p><p><b>You learn</b>Where humans come from - 13.8 billion years of history, from the first stars to you.</p></div>
         <div class="thumbs"><figure><img loading="lazy" decoding="async" src="media/chase_1_begin.jpg" alt="March 13th, 2020 - the flight over East Africa"><figcaption>Beginning</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/chase_2_middle.jpg" alt="Swinging through the jungle on the hunt"><figcaption>Middle</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/chase_3_end.jpg" alt="Arriving at Darwin's treehouse"><figcaption>End</figcaption></figure></div>
-        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="https://yorick1125.itch.io/chase">Play Game</a></div>
+        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="play/chase.html">Play Game</a></div>
       </div>
 
       <div class="buy">
@@ -248,10 +248,10 @@
         <h2>Play Darwin's Garden</h2>
         <div class="desc3"><p><b>Story</b>Chase and Luna meet Darwin, a kid who knows how to rebuild civilisation but needs someone else to be his hands.</p><p><b>Gameplay</b>Make a hoe from a stick and a stone, plant real experiments and grow every crop it takes to cover all the nutrients a body needs, collecting a card for each one.</p><p><b>You learn</b>The scientific method and real nutrition: what each vitamin and mineral does and which food gives it to you.</p></div>
         <div class="thumbs"><figure><img loading="lazy" decoding="async" src="media/dg_1_begin.jpg" alt="Planting the first experiment"><figcaption>Beginning</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/dg_2_middle.jpg" alt="A new crop card"><figcaption>Middle</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/dg_3_end.jpg" alt="No Labels - the finale"><figcaption>End</figcaption></figure></div>
-        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="https://yorick1125.itch.io/darwins-garden">Play Game</a></div>
+        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="play/darwins-garden.html">Play Game</a></div>
       </div>
 
-      <div class="buy bundle">
+      <div class="buy bundle" id="buy-toe">
         <div class="chap">Chapter 2 - includes Chapters 0 and 1</div>
         <h2>Buy Theory of Everything</h2>
         <div class="desc3"><p><b>Story</b>The treehouse that kept them alive is falling apart, and Darwin has the plans but can't hold a hammer.</p><p><b>Gameplay</b>Work through 18 trades from easy to hard - floors, plumbing, wiring, a truck, a server room, a rocket - until you build a robot that builds houses.</p><p><b>You learn</b>The hands-on rules real tradespeople use, from tracing a leak back to its source to keeping an AI safe.</p></div>
@@ -389,7 +389,7 @@ document.getElementById('buyToe').addEventListener('click', ev => {
   const m = document.getElementById('buyMsg'); m.hidden = false;
   m.textContent = 'Checkout opens soon - secure card payment by Stripe, then an instant download.';
 });
-const TARGETS = [['itch.io/chase','chase'], ['itch.io/darwins-garden','darwins-garden'], ['buy.stripe.com','theory-of-everything'],
+const TARGETS = [['play/chase.html','chase'], ['play/darwins-garden.html','darwins-garden'], ['buy.stripe.com','theory-of-everything'],
   ['tiktok.com','devlog'], ['yorick1125.itch.io','developer']];
 document.addEventListener('click', ev => {
   const a = ev.target.closest('a[href]'); if (!a) return;
