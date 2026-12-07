@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>UtopAi - Your download</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#160b26;color:#d9cdef;font:15px/1.5 Arial,Helvetica,sans-serif;padding:20px}
+  .card{width:100%;max-width:460px;background:linear-gradient(135deg,#5b2fa8,#2a1846);border:1px solid #a970ff;padding:28px 24px;text-align:center}
+  h1{margin:0 0 6px;color:#fff;font-size:24px;font-weight:400}
+  .chap{font-size:11px;letter-spacing:2px;color:#c9a8ff;text-transform:uppercase}
+  p{margin:10px 0}
+  .btn{display:block;margin:18px 0 6px;background:linear-gradient(90deg,#75b022 5%,#588a1b 95%);color:#fff;text-decoration:none;font-size:17px;line-height:50px;border-radius:2px}
+  .btn[aria-disabled=true]{background:#2a2238;color:#7d6d9c;pointer-events:none}
+  .small{font-size:12px;color:#b4a5d1}
+  .err{color:#ffb3bd}
+  a{color:#c9a8ff}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="chap">Chapter 2 - includes Chapters 0 and 1</div>
+  <h1>Theory of Everything</h1>
+  <p id="msg">Checking your payment...</p>
+  <a class="btn" id="dl" aria-disabled="true" href="#">Download for Windows</a>
+  <p class="small" id="hint">Keep this page's link: it lets you download again later.</p>
+  <p class="small"><a href="./">Back to UtopAi</a></p>
+</div>
+<script>
+// After Stripe Checkout, Stripe sends the buyer here with ?session_id={CHECKOUT_SESSION_ID}.
+// The server function (server/store/functions/toe-download) asks Stripe whether that session is paid and, if so,
+// returns a download link that expires after a few minutes. No secret lives in this page.
+const DOWNLOAD_ENDPOINT = '';   // https://<ref>.supabase.co/functions/v1/toe-download
+const msg = document.getElementById('msg'), dl = document.getElementById('dl');
+const sid = new URLSearchParams(location.search).get('session_id') || '';
+const fail = t => { msg.innerHTML = '<span class="err">' + t + '</span>'; };
+async function getLink(){
+  const r = await fetch(DOWNLOAD_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session_id: sid }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) throw new Error(j.error || ('HTTP ' + r.status));
+  return j.url;
+}
+(async () => {
+  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid)) return fail('No purchase found in this link. If you paid, use the link from your Stripe receipt email or contact rocketdicer on itch.io.');
+  if (!DOWNLOAD_ENDPOINT) return fail('Downloads are being set up. Your payment is safe - come back to this exact link soon.');
+  try {
+    await getLink();   // proves the payment before showing the button
+    msg.textContent = 'Thank you! Your payment went through.';
+    dl.removeAttribute('aria-disabled');
+    // each click asks for a fresh link (they expire after a few minutes)
+    dl.addEventListener('click', async ev => { ev.preventDefault(); try { location.href = await getLink(); } catch (e) { fail('Could not start the download (' + e.message + '). Try again in a minute.'); } });
+  } catch (e) {
+    fail(e.message === 'not_paid' ? 'This payment is not complete yet. If you just paid, refresh in a minute.' : 'Could not check the payment (' + e.message + '). Refresh to try again.');
+  }
+})();
+</script>
+</body>
+</html>
