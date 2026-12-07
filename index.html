@@ -367,9 +367,9 @@ function siteTrack(e, target){
 }
 if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit'); }
 // THEORY OF EVERYTHING: Add to Cart -> Stripe Checkout (a Stripe Payment Link). After paying, Stripe sends the
-// buyer to download.html?session_id=..., which asks the server to check the payment and hand out the download.
+// buyer to play/theory-of-everything.html?session_id=..., where toe-play checks the payment and opens the game.
 // Paste the Payment Link (https://buy.stripe.com/...) here once it exists. Empty = checkout not open yet.
-const TOE_CHECKOUT = '';
+const TOE_CHECKOUT = 'https://buy.stripe.com/3cIbJ01Sh6rJdsm076bAs03';
 // Instagram / Facebook / TikTok's in-app browsers block Apple Pay, so on an iPhone inside one of them we hand the
 // checkout to Safari (x-safari-https:// is honoured by iOS 17+), where the Stripe page offers Apple Pay
 // (double-click the side button). If iOS ignores it, the same tab opens Stripe normally after a moment (card works there).
@@ -387,7 +387,7 @@ document.getElementById('buyToe').addEventListener('click', ev => {
   ev.preventDefault();
   if (TOE_CHECKOUT) { openCheckout(TOE_CHECKOUT); return; }
   const m = document.getElementById('buyMsg'); m.hidden = false;
-  m.textContent = 'Checkout opens soon - secure card payment by Stripe, then an instant download.';
+  m.textContent = 'Checkout opens soon - secure payment by Stripe, then play right away in your browser.';
 });
 const TARGETS = [['play/chase.html','chase'], ['play/darwins-garden.html','darwins-garden'], ['buy.stripe.com','theory-of-everything'],
   ['tiktok.com','devlog'], ['yorick1125.itch.io','developer']];

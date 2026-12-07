@@ -113,7 +113,8 @@ body {
 // THEORY OF EVERYTHING (paid). Stripe Checkout sends the buyer here with ?session_id=cs_...; it is kept on this device so
 // the game opens again later. toe-play (server/store) checks with Stripe that the session is paid, then returns a link
 // to the game file that expires in a few minutes. No secret is in this page; the game file is not on this site.
-const PLAY_ENDPOINT = '';   // https://<ref>.supabase.co/functions/v1/toe-play
+const PLAY_ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/toe-play';
+const PLAY_KEY = 'sb_publishable_CAvnfydTi9kEW8ySDvdtVQ_yX9ikAtb';   // public by design (Supabase publishable key)
 const BUY_URL = '../#buy-toe';
 function toePack() {
   const q = new URLSearchParams(location.search).get('session_id');
@@ -122,7 +123,7 @@ function toePack() {
   const stop = (t) => { document.getElementById('toe-gate').innerHTML = t; document.getElementById('toe-gate').style.display = 'flex'; return new Promise(() => {}); };
   if (!sid) return stop('<b>Theory of Everything</b><span>Get it for $0.99 to play - Chapters 0, 1 and 2 in your browser.</span><a href="' + BUY_URL + '">Get it</a>');
   if (!PLAY_ENDPOINT) return stop('<b>Thank you!</b><span>Your purchase is saved on this device. The game opens here very soon - come back to this page.</span>');
-  return fetch(PLAY_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session_id: sid }) })
+  return fetch(PLAY_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': PLAY_KEY }, body: JSON.stringify({ session_id: sid }) })
     .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
     .then(({ ok, j }) => {
       if (ok && j.url) return j.url;
