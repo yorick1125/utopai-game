@@ -370,9 +370,22 @@ if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_vi
 // buyer to download.html?session_id=..., which asks the server to check the payment and hand out the download.
 // Paste the Payment Link (https://buy.stripe.com/...) here once it exists. Empty = checkout not open yet.
 const TOE_CHECKOUT = '';
+// Instagram / Facebook / TikTok's in-app browsers block Apple Pay, so on an iPhone inside one of them we hand the
+// checkout to Safari (x-safari-https:// is honoured by iOS 17+), where the Stripe page offers Apple Pay
+// (double-click the side button). If iOS ignores it, the same tab opens Stripe normally after a moment (card works there).
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|BytedanceWebview/i.test(navigator.userAgent);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function openCheckout(url){
+  if (IN_APP && IOS && url.startsWith('https://')) {
+    let left = false; const mark = () => { left = true; };
+    document.addEventListener('visibilitychange', mark, { once: true }); addEventListener('pagehide', mark, { once: true });
+    location.href = 'x-safari-' + url;
+    setTimeout(() => { if (!left) location.href = url; }, 1500);
+  } else location.href = url;
+}
 document.getElementById('buyToe').addEventListener('click', ev => {
   ev.preventDefault();
-  if (TOE_CHECKOUT) { location.href = TOE_CHECKOUT; return; }
+  if (TOE_CHECKOUT) { openCheckout(TOE_CHECKOUT); return; }
   const m = document.getElementById('buyMsg'); m.hidden = false;
   m.textContent = 'Checkout opens soon - secure card payment by Stripe, then an instant download.';
 });
