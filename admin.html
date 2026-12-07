@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>UtopAi - Admin</title>
+<style>
+  :root{
+    --bg:#160b26; --surface:#1f1236; --panel:#2a1846; --line:#3f2a66; --grid:#ffffff14;
+    --accent:#a970ff; --accent2:#c9a8ff; --text:#e6dcf7; --text2:#b4a5d1; --dim:#8a7aaa;
+    --c-chase:#d9822b; --c-dg:#2fa37a; --c-toe:#a07af0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Arial,Helvetica,sans-serif}
+  a{color:var(--accent2)}
+  header{background:#120822;border-bottom:1px solid #000}
+  header .in{max-width:1100px;margin:0 auto;height:64px;display:flex;align-items:center;gap:14px;padding:0 12px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:#fff;text-decoration:none}
+  .gem{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e3d2ff,#a970ff 45%,#4b1f8f)}
+  .pill{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);border:1px solid var(--line);padding:2px 8px;border-radius:2px}
+  .status{margin-left:auto;font-size:12px;color:var(--text2)}
+  main{max-width:1100px;margin:0 auto;padding:18px 12px 60px}
+  .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .bar button,.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:6px 12px;font-size:13px;cursor:pointer;border-radius:2px}
+  .bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar .sp{flex:1}
+  .demo{background:#d9822b22;border:1px solid #d9822b;color:#ffd7a8;padding:8px 12px;margin-bottom:16px;font-size:13px}
+  h2{font-size:13px;color:#fff;text-transform:uppercase;letter-spacing:2px;font-weight:400;margin:26px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .note{font-size:12px;color:var(--dim);margin:6px 0 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .tile{background:var(--surface);border:1px solid var(--line);padding:12px 14px}
+  .tile .k{font-size:12px;color:var(--text2)}
+  .tile .v{font-size:28px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
+  .tile .d{font-size:12px;color:var(--text2)}
+  .up::before{content:"\25B2 "} .down::before{content:"\25BC "}
+  .goal{height:8px;background:#ffffff12;border-radius:4px;margin-top:8px;overflow:hidden}
+  .goal i{display:block;height:100%;background:var(--accent);border-radius:4px}
+  .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+  .game{background:var(--surface);border:1px solid var(--line);padding:12px 14px}
+  .game h3{margin:0 0 8px;font-size:16px;color:#fff;font-weight:400;display:flex;align-items:center;gap:8px}
+  .game h3 .sw{width:10px;height:10px;border-radius:2px}
+  .game h3 small{margin-left:auto;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+  .game .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .game .two .tile{background:#ffffff06}
+  .game svg{display:block;width:100%;height:46px;margin-top:8px}
+  .chart{background:var(--surface);border:1px solid var(--line);padding:12px 14px;position:relative}
+  .chart .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .chart .head b{color:#fff;font-weight:400;font-size:14px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--text2)}
+  .legend span{display:flex;align-items:center;gap:6px} .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .tip{position:absolute;pointer-events:none;background:#0d0618;border:1px solid var(--line);padding:6px 9px;font-size:12px;color:var(--text);display:none;white-space:nowrap;z-index:5}
+  .tip b{color:#fff;font-weight:400} .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th{color:var(--text2);font-weight:400;text-align:left;border-bottom:1px solid var(--line);padding:5px 6px}
+  td{padding:5px 6px;border-bottom:1px solid #ffffff0a}
+  td.n,th.n{text-align:right}
+  details{margin-top:8px;font-size:12px;color:var(--text2)} summary{cursor:pointer}
+  form.rev{display:flex;gap:6px;flex-wrap:wrap;align-items:end;margin:8px 0 12px}
+  form.rev label{display:flex;flex-direction:column;font-size:11px;color:var(--text2);gap:2px}
+  input,select{background:#120a20;color:var(--text);border:1px solid var(--line);padding:6px 8px;font-size:13px;border-radius:2px}
+  .x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px} .x:hover{color:#fff}
+  dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);padding:18px;max-width:520px}
+  dialog::backdrop{background:#000a}
+  dialog label{display:block;font-size:12px;color:var(--text2);margin:10px 0 3px} dialog input{width:100%}
+  .empty{color:var(--dim);font-size:13px;padding:18px;text-align:center}
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body class="locked">
+<style>
+  body.locked > :not(#gate){display:none !important}
+  #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#160b26;z-index:99}
+  body:not(.locked) #gate{display:none}
+  #gate form{background:#1f1236;border:1px solid #3f2a66;padding:28px 30px;width:320px;text-align:center}
+  #gate h2{margin:0 0 6px;color:#fff;font-size:20px}#gate p{margin:0 0 16px;color:#b4a5d1;font-size:13px}
+  #gate input{width:100%;padding:10px;background:#2a1846;border:1px solid #3f2a66;color:#e6dcf7;font-size:15px;text-align:center}
+  #gate button{margin-top:12px;width:100%;padding:10px;background:#a970ff;border:0;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  #gate .err{color:#ff7a8a;min-height:18px;margin-top:10px;font-size:13px}
+</style>
+<div id="gate"><form autocomplete="off">
+  <h2>UtopAi Admin</h2><p>Enter the admin password.</p>
+  <input id="gatePw" type="password" placeholder="Password" autofocus>
+  <button type="submit">Unlock</button><div class="err" id="gateErr"></div>
+</form></div>
+<script>
+// Admin password gate. Only the SHA-256 of the password is in this file. It hides the page from visitors;
+// the stats themselves are still protected by the admin token on the server.
+(() => {
+  const H = '51e4e6500334cf94819b01a360a9cf93d9b2c5c4ff0d03aa35565408631a1721', K = 'utopai_admin_ok';
+  const open = () => document.body.classList.remove('locked');
+  if (sessionStorage.getItem(K) === H) return open();
+  const f = document.querySelector('#gate form');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = document.getElementById('gatePw').value.trim().toLowerCase();
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+    const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex === H) { sessionStorage.setItem(K, H); open(); }
+    else { document.getElementById('gateErr').textContent = 'Wrong password.'; f.reset(); }
+  });
+})();
+</script>
+<header><div class="in">
+  <a class="brand" href="index.html"><span class="gem"></span>UtopAi</a><span class="pill">Admin</span>
+  <span class="status" id="status">Not connected</span>
+</div></header>
+
+<main>
+  <div id="demoNote" class="demo" hidden><b>DEMO DATA</b> - made-up numbers so you can see the layout. Nothing here is real. Remove <code>?demo</code> from the address to see your real stats.</div>
+
+  <div class="bar">
+    <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button><button data-days="365">1 year</button>
+    <span class="sp"></span>
+    <button id="refresh">Refresh</button><button id="settingsBtn">Settings</button>
+  </div>
+
+  <h2>Goal</h2>
+  <div class="tiles" id="goal"></div>
+
+  <h2>Website</h2>
+  <div class="tiles" id="siteTiles"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div class="chart"><div class="head"><b>Visits per day</b></div><div id="visitsChart"></div></div>
+    <div class="chart"><div class="head"><b>Clicks by button</b></div><div id="clicksChart"></div></div>
+  </div>
+
+  <h2>Games</h2>
+  <div class="games" id="games"></div>
+
+  <div class="chart" style="margin-top:10px">
+    <div class="head"><b>Players per day</b><span class="legend" id="playersLegend"></span></div>
+    <div id="playersChart"></div>
+    <details><summary>Show as table</summary><div id="playersTable"></div></details>
+  </div>
+  <p class="note">Players = game sessions on a device (anonymous counter, no accounts). One person on two devices counts twice; "new" = first day on that device.</p>
+
+  <div class="chart" style="margin-top:10px">
+    <div class="head"><b>Revenue per month (USD)</b><span class="legend" id="revLegend"></span></div>
+    <div id="revChart"></div>
+  </div>
+
+  <h2>Revenue entries</h2>
+  <p class="note">Copy each payout / sales batch here from the itch dashboard (or Stripe, Google Play later). Gross before platform fees.</p>
+  <form class="rev" id="revForm">
+    <label>Date<input type="date" name="day" required></label>
+    <label>Game<select name="game"></select></label>
+    <label>Source<select name="source"><option>itch</option><option>stripe</option><option>google-play</option><option>app-store</option><option>crazygames</option><option>other</option></select></label>
+    <label>Sales<input type="number" name="sales" min="0" value="1" style="width:80px"></label>
+    <label>Gross USD<input type="number" name="gross" min="0" step="0.01" value="0.99" style="width:100px"></label>
+    <label>Note<input name="note" maxlength="200" style="width:180px"></label>
+    <button class="btn" type="submit">Add</button>
+  </form>
+  <div id="revTable"></div>
+</main>
+
+<dialog id="settings">
+  <b style="color:#fff">Connect your analytics</b>
+  <p class="note">Saved only in this browser. Never put the token in a file or a public page.</p>
+  <label>admin-stats URL</label><input id="sUrl" placeholder="https://xxxx.supabase.co/functions/v1/admin-stats">
+  <label>Admin token</label><input id="sTok" type="password" placeholder="the ADMIN_TOKEN secret">
+  <div style="display:flex;gap:6px;margin-top:14px;justify-content:flex-end">
+    <button class="btn" id="sForget">Forget</button><button class="btn" id="sCancel">Cancel</button><button class="btn" id="sSave" style="background:var(--accent);color:#fff">Save</button>
+  </div>
+</dialog>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const GAMES = [
+  { id: 'chase',                name: 'Chase',                ch: 'Chapter 0', color: 'var(--c-chase)', hex: '#d9822b' },
+  { id: 'darwins-garden',       name: "Darwin's Garden",      ch: 'Chapter 1', color: 'var(--c-dg)',    hex: '#2fa37a' },
+  { id: 'theory-of-everything', name: 'Theory of Everything', ch: 'Chapter 2', color: 'var(--c-toe)',   hex: '#a07af0' },
+];
+const SITE_LABELS = { trailer: 'Trailer (sound on)', chase: 'Play Chase', 'darwins-garden': "Play Darwin's Garden",
+  'theory-of-everything': 'Buy Theory of Everything', developer: 'Developer page', devlog: 'Devlog (TikTok)' };
+const MONTHLY_GOAL = 5000; // USD - the $5k/month target
+const DEMO = new URLSearchParams(location.search).has('demo');
+const LS = 'utopai_admin';
+let cfg = JSON.parse(localStorage.getItem(LS) || '{}');
+let days = 30, data = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const iso = d => d.toISOString().slice(0, 10);
+const dayList = n => { const out = []; const t = new Date(); t.setUTCHours(0,0,0,0); for (let i = n - 1; i >= 0; i--) out.push(iso(new Date(t - i * 864e5))); return out; };
+
+// ---------- data ----------
+async function load(){
+  if (DEMO){ data = demoData(); $('#demoNote').hidden = false; $('#status').textContent = 'Demo mode'; render(); return; }
+  if (!cfg.url || !cfg.token){ data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Not connected - open Settings'; render(); return; }
+  $('#status').textContent = 'Loading...';
+  try {
+    const r = await fetch(cfg.url + '?days=400', { headers: { 'x-admin-token': cfg.token } });
+    if (!r.ok) throw new Error(r.status === 401 ? 'wrong token' : 'HTTP ' + r.status);
+    data = await r.json();
+    $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString();
+  } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; }
+  render();
+}
+async function api(method, body){
+  if (DEMO){ alert('Demo mode - nothing is saved.'); return null; }
+  const r = await fetch(cfg.url, { method, headers: { 'x-admin-token': cfg.token, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { alert('Failed: HTTP ' + r.status); return null; }
+  return r.json();
+}
+
+// ---------- aggregation ----------
+function sumIn(rows, from, to, f){ return rows.filter(r => r.day >= from && r.day <= to).reduce((a, r) => a + f(r), 0); }
+function periods(){
+  const t = new Date(); t.setUTCHours(0,0,0,0);
+  const to = iso(t), from = iso(new Date(t - (days - 1) * 864e5));
+  const pTo = iso(new Date(t - days * 864e5)), pFrom = iso(new Date(t - (2 * days - 1) * 864e5));
+  return { from, to, pFrom, pTo };
+}
+function delta(now, prev){
+  if (!prev) return now ? '<span class="d">new this period</span>' : '<span class="d">-</span>';
+  const p = (now - prev) / prev * 100;
+  return `<span class="d ${p >= 0 ? 'up' : 'down'}">${Math.abs(p).toFixed(0)}% vs previous ${days} days</span>`;
+}
+
+// ---------- render ----------
+function render(){
+  const P = periods(), D = data;
+  const rev = D.revenue || [];
+
+  // goal: this calendar month
+  const m = iso(new Date()).slice(0, 7);
+  const monthC = rev.filter(r => r.day.startsWith(m)).reduce((a, r) => a + Number(r.gross_cents), 0);
+  const pct = Math.min(100, monthC / (MONTHLY_GOAL * 100) * 100);
+  $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
+    <div class="v">${usd(monthC)} <span style="font-size:14px;color:var(--text2)">${pct.toFixed(1)}%</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>`;
+
+  // website
+  const site = D.site || [];
+  const visits = sumIn(site.filter(r => r.event === 'visit'), P.from, P.to, r => r.n);
+  const pVisits = sumIn(site.filter(r => r.event === 'visit'), P.pFrom, P.pTo, r => r.n);
+  const clicks = site.filter(r => r.event === 'click' && r.day >= P.from && r.day <= P.to);
+  const playClicks = clicks.filter(r => ['chase','darwins-garden','theory-of-everything'].includes(r.target)).reduce((a, r) => a + r.n, 0);
+  const allClicks = clicks.reduce((a, r) => a + r.n, 0);
+  $('#siteTiles').innerHTML = tile('Visits', fmt(visits), delta(visits, pVisits)) + tile('Clicks', fmt(allClicks), '<span class="d">all tracked buttons</span>')
+    + tile('Play / buy clicks', fmt(playClicks), `<span class="d">${visits ? (playClicks / visits * 100).toFixed(1) : '0'}% of visits</span>`);
+  const dl = dayList(days);
+  const vByDay = Object.fromEntries(dl.map(d => [d, 0])); site.forEach(r => { if (r.event === 'visit' && r.day in vByDay) vByDay[r.day] += r.n; });
+  lineChart('#visitsChart', dl, [{ name: 'Visits', hex: '#a970ff', vals: dl.map(d => vByDay[d]) }], 230, false, 520);
+  const byT = {}; clicks.forEach(r => byT[r.target] = (byT[r.target] || 0) + r.n);
+  hbars('#clicksChart', Object.keys(SITE_LABELS).map(k => ({ label: SITE_LABELS[k], v: byT[k] || 0 })));
+
+  // games
+  const pl = D.players || [];
+  $('#games').innerHTML = GAMES.map(g => {
+    const rows = pl.filter(r => r.game === g.id);
+    const now = sumIn(rows, P.from, P.to, r => r.sessions), prev = sumIn(rows, P.pFrom, P.pTo, r => r.sessions);
+    const nw = sumIn(rows, P.from, P.to, r => r.new_players);
+    const grows = rev.filter(r => r.game === g.id);
+    const rNow = sumIn(grows, P.from, P.to, r => Number(r.gross_cents)), rPrev = sumIn(grows, P.pFrom, P.pTo, r => Number(r.gross_cents));
+    const rAll = grows.reduce((a, r) => a + Number(r.gross_cents), 0), sales = sumIn(grows, P.from, P.to, r => r.sales);
+    const series = dl.map(d => rows.filter(r => r.day === d).reduce((a, r) => a + r.sessions, 0));
+    return `<div class="game"><h3><span class="sw" style="background:${g.color}"></span>${esc(g.name)}<small>${g.ch}</small></h3>
+      <div class="two">${tile('Players', fmt(now), delta(now, prev) + `<br><span class="d">${fmt(nw)} new</span>`)}
+      ${tile('Revenue', usd(rNow), delta(rNow, rPrev) + `<br><span class="d">${fmt(sales)} sales · ${usd(rAll)} all time</span>`)}</div>
+      ${spark(series, g.hex)}</div>`;
+  }).join('');
+
+  // players per day
+  const sets = GAMES.map(g => ({ name: g.name, hex: g.hex, vals: dl.map(d => pl.filter(r => r.game === g.id && r.day === d).reduce((a, r) => a + r.sessions, 0)) }));
+  $('#playersLegend').innerHTML = GAMES.map(g => `<span><i style="background:${g.hex}"></i>${esc(g.name)}</span>`).join('');
+  lineChart('#playersChart', dl, sets, 260, true);
+  $('#playersTable').innerHTML = `<table><tr><th>Day</th>${GAMES.map(g => `<th class="n">${esc(g.name)}</th>`).join('')}</tr>` +
+    dl.slice().reverse().map((d, i) => `<tr><td>${d}</td>${sets.map(s => `<td class="n">${fmt(s.vals[dl.length - 1 - i])}</td>`).join('')}</tr>`).join('') + '</table>';
+
+  // revenue per month (last 12 months, grouped bars)
+  const months = []; const t = new Date(); for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - i, 1)); months.push(iso(d).slice(0, 7)); }
+  $('#revLegend').innerHTML = $('#playersLegend').innerHTML;
+  groupedBars('#revChart', months, GAMES.map(g => ({ name: g.name, hex: g.hex, vals: months.map(mm => rev.filter(r => r.game === g.id && r.day.startsWith(mm)).reduce((a, r) => a + Number(r.gross_cents), 0) / 100) })));
+
+  // entries table
+  $('#revTable').innerHTML = rev.length ? `<table><tr><th>Date</th><th>Game</th><th>Source</th><th class="n">Sales</th><th class="n">Gross</th><th>Note</th><th></th></tr>` +
+    rev.map(r => `<tr><td>${esc(r.day)}</td><td>${esc((GAMES.find(g => g.id === r.game) || { name: r.game }).name)}</td><td>${esc(r.source)}</td>
+      <td class="n">${fmt(r.sales)}</td><td class="n">${usd(Number(r.gross_cents))}</td><td>${esc(r.note || '')}</td>
+      <td><button class="x" title="Delete" data-del="${Number(r.id)}">&#10005;</button></td></tr>`).join('') + '</table>'
+    : '<div class="empty">No revenue recorded yet.</div>';
+}
+function tile(k, v, d){ return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d || ''}</div>`; }
+
+// ---------- charts (hand-built SVG) ----------
+const tip = $('#tip');
+function showTip(el, html, x, y){ const box = el.getBoundingClientRect(); tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth; tip.style.left = Math.min(window.scrollX + box.left + x + 14, window.scrollX + innerWidth - w - 8) + 'px'; tip.style.top = (window.scrollY + box.top + y - 10) + 'px'; }
+function hideTip(){ tip.style.display = 'none'; }
+const ticks = max => { const m = max / Math.pow(10, Math.floor(Math.log10(max))); return m === 5 || m === 10 ? 5 : 4; };
+function niceMax(v){ if (v <= 0) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+const shortDay = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+function lineChart(sel, xs, sets, H, labels, W = 1000){
+  const el = $(sel), L = 44, R = labels ? 130 : 16, T = 10, B = 26;
+  const max = niceMax(Math.max(0, ...sets.flatMap(s => s.vals)));
+  const X = i => L + (xs.length < 2 ? 0 : i / (xs.length - 1) * (W - L - R)), Y = v => T + (1 - v / max) * (H - T - B);
+  let g = '';
+  for (let k = 0, n = ticks(max); k <= n; k++){ const v = max * k / n; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${Y(v) + 4}" fill="var(--text2)" font-size="12" text-anchor="end">${fmt(v)}</text>`; }
+  const step = Math.max(1, Math.ceil(xs.length / (W < 700 ? 4 : 7)));
+  xs.forEach((d, i) => { if (i % step === 0 || i === xs.length - 1) g += `<text x="${X(i)}" y="${H - 6}" fill="var(--text2)" font-size="12" text-anchor="middle">${shortDay(d)}</text>`; });
+  sets.forEach(s => { g += `<polyline fill="none" stroke="${s.hex}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.vals.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>`; });
+  if (labels){ // direct labels at the line ends, nudged apart
+    const ends = sets.map(s => ({ s, y: Y(s.vals[s.vals.length - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    ends.forEach(e => { g += `<circle cx="${X(xs.length - 1)}" cy="${Y(e.s.vals[e.s.vals.length - 1])}" r="4" fill="${e.s.hex}" stroke="var(--surface)" stroke-width="2"/><text x="${W - R + 10}" y="${e.y + 4}" fill="var(--text)" font-size="12">${esc(e.s.name)}</text>`; });
+  }
+  g += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  const svg = el.querySelector('svg'), xh = svg.querySelector('.xh');
+  svg.onmousemove = ev => {
+    const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * W;
+    if (px < L || px > W - R) { xh.setAttribute('visibility', 'hidden'); hideTip(); return; }
+    const i = Math.round((px - L) / (W - L - R) * (xs.length - 1)), x = X(i);
+    xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+    showTip(el, `<b>${shortDay(xs[i])}</b>` + sets.map(s => `<div><i style="background:${s.hex}"></i>${esc(s.name)}: <b>${fmt(s.vals[i])}</b></div>`).join(''), x / W * b.width, (ev.clientY - b.top));
+  };
+  svg.onmouseleave = () => { xh.setAttribute('visibility', 'hidden'); hideTip(); };
+}
+
+function hbars(sel, rows){
+  const el = $(sel), W = 520, rowH = 34, H = rows.length * rowH + 6, L = 190, max = niceMax(Math.max(1, ...rows.map(r => r.v)));
+  let g = '';
+  rows.forEach((r, i) => { const y = i * rowH + 6, w = r.v / max * (W - L - 90);
+    g += `<text x="${L - 12}" y="${y + 17}" fill="var(--text)" font-size="13" text-anchor="end">${esc(r.label)}</text>
+      <path d="M${L},${y + 4} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} z" fill="#a970ff" opacity="${r.v ? 1 : 0}"/>
+      <text x="${L + w + 8}" y="${y + 17}" fill="var(--text2)" font-size="13">${fmt(r.v)}</text>
+      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const r = rows[+rc.dataset.i], b = el.getBoundingClientRect();
+    showTip(el, `<b>${esc(r.label)}</b><div>${fmt(r.v)} clicks</div>`, ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
+}
+
+function groupedBars(sel, xs, sets){
+  const el = $(sel), W = 1000, H = 240, L = 54, R = 16, T = 10, B = 26;
+  const max = niceMax(Math.max(0, ...sets.flatMap(s => s.vals))), Y = v => T + (1 - v / max) * (H - T - B);
+  const gw = (W - L - R) / xs.length, bw = Math.min(18, (gw - 10) / sets.length - 2);
+  let g = '';
+  for (let k = 0, n = ticks(max); k <= n; k++){ const v = max * k / n; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${Y(v) + 4}" fill="var(--text2)" font-size="12" text-anchor="end">$${fmt(v)}</text>`; }
+  xs.forEach((m, i) => {
+    const x0 = L + i * gw + (gw - sets.length * (bw + 2)) / 2;
+    sets.forEach((s, j) => { const v = s.vals[i], h = Y(0) - Y(v), x = x0 + j * (bw + 2);
+      if (v > 0) g += `<path d="M${x},${Y(0)} v${-Math.max(0, h - 4)} a4,4 0 0 1 4,-4 h${bw - 8} a4,4 0 0 1 4,4 v${Math.max(0, h - 4)} z" fill="${s.hex}"/>`; });
+    g += `<text x="${L + i * gw + gw / 2}" y="${H - 6}" fill="var(--text2)" font-size="12" text-anchor="middle">${new Date(m + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</text>
+      <rect x="${L + i * gw}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" data-i="${i}"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const i = +rc.dataset.i, b = el.getBoundingClientRect();
+    showTip(el, `<b>${xs[i]}</b>` + sets.map(s => `<div><i style="background:${s.hex}"></i>${esc(s.name)}: <b>$${s.vals[i].toFixed(2)}</b></div>`).join(''), ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
+}
+
+function spark(vals, hex){
+  const W = 300, H = 46, max = Math.max(1, ...vals);
+  const pts = vals.map((v, i) => `${(vals.length < 2 ? 0 : i / (vals.length - 1)) * W},${H - 3 - v / max * (H - 6)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="${hex}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
+}
+
+// ---------- demo numbers (clearly labelled on screen) ----------
+function demoData(){
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const dl = dayList(400), players = [], site = [], revenue = [];
+  dl.forEach((d, i) => {
+    const grow = 0.3 + i / 400;
+    [['chase', 40], ['darwins-garden', 22], ['theory-of-everything', 6]].forEach(([g, base]) => {
+      const s = Math.round(base * grow * (0.7 + rnd() * 0.6)); players.push({ day: d, game: g, sessions: s, new_players: Math.round(s * 0.6) }); });
+    site.push({ day: d, event: 'visit', target: 'page', n: Math.round(60 * grow * (0.7 + rnd() * 0.6)) });
+    Object.keys(SITE_LABELS).forEach((k, j) => site.push({ day: d, event: 'click', target: k, n: Math.round([9, 12, 6, 3, 2, 4][j] * grow * rnd()) }));
+    if (i % 7 === 0) revenue.push({ id: i, day: d, game: 'theory-of-everything', source: 'itch', sales: Math.round(8 * grow * rnd()) + 1, gross_cents: 0, note: 'weekly (demo)' });
+  });
+  revenue.forEach(r => r.gross_cents = r.sales * 99);
+  return { players, site, revenue: revenue.reverse() };
+}
+
+// ---------- wiring ----------
+document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b)); days = +b.dataset.days; render(); });
+$('#refresh').onclick = load;
+const dlg = $('#settings');
+$('#settingsBtn').onclick = () => { $('#sUrl').value = cfg.url || ''; $('#sTok').value = cfg.token || ''; dlg.showModal(); };
+$('#sCancel').onclick = () => dlg.close();
+$('#sForget').onclick = () => { cfg = {}; localStorage.removeItem(LS); dlg.close(); load(); };
+$('#sSave').onclick = () => { cfg = { url: $('#sUrl').value.trim(), token: $('#sTok').value.trim() };
+  if (!/^https:\/\//.test(cfg.url)) { alert('The URL must start with https://'); return; }
+  localStorage.setItem(LS, JSON.stringify(cfg)); dlg.close(); load(); };
+const form = $('#revForm');
+form.game.innerHTML = GAMES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+form.game.value = 'theory-of-everything'; form.day.value = iso(new Date());
+form.onsubmit = async ev => { ev.preventDefault();
+  const row = await api('POST', { day: form.day.value, game: form.game.value, source: form.source.value, sales: +form.sales.value,
+    gross_cents: Math.round(parseFloat(form.gross.value || '0') * 100), note: form.note.value });
+  if (row) { data.revenue.unshift(row); data.revenue.sort((a, b) => b.day.localeCompare(a.day)); render(); form.note.value = ''; } };
+$('#revTable').onclick = async ev => { const id = ev.target.dataset && ev.target.dataset.del; if (!id || !confirm('Delete this entry?')) return;
+  if (await api('DELETE', { id: +id })) { data.revenue = data.revenue.filter(r => Number(r.id) !== +id); render(); } };
+load();
+</script>
+</body>
+</html>

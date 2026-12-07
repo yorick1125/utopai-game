@@ -73,8 +73,10 @@
   .buy h2{font-size:21px;color:#fff;font-weight:400;margin:0 0 4px}
   .buy .chap{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
   .buy p{margin:6px 0 0;font-size:13px;color:#cbbbe6;max-width:430px}
-  .buy .thumbs{display:flex;gap:6px;margin-top:10px}
-  .buy .thumbs img{width:56px;height:70px;object-fit:cover;object-position:top;border:1px solid #000}
+  .buy .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;max-width:520px}
+  .buy .thumbs figure{margin:0}
+  .buy .thumbs img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 30%;border:1px solid #000}
+  .buy .thumbs figcaption{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b4a5d1;margin-top:4px;text-align:center}
   .action{position:absolute;right:16px;bottom:-16px;display:flex;background:#000;padding:2px;border-radius:2px}
   .action .price{background:#1a0f2e;color:#dcd0f0;font-size:13px;padding:0 12px;line-height:32px}
   .action .price.free{color:#c6f06a}
@@ -204,7 +206,7 @@
         <div class="chap">Chapter 0</div>
         <h2>Play Chase</h2>
         <p>Wake up in the jungle and run. A rhythm runner from the Big Bang to you - vines, rivers, rage mode, and a hunt that doesn't go to plan.</p>
-        <div class="thumbs"><img src="media/14_chase_run.jpg" alt=""><img src="media/04_chase_vine_swing.jpg" alt=""><img src="media/05_snake.jpg" alt=""></div>
+        <div class="thumbs"><figure><img src="media/chase_1_begin.jpg" alt="March 13th, 2020 - the flight over East Africa"><figcaption>Beginning</figcaption></figure><figure><img src="media/chase_2_middle.jpg" alt="Swinging through the jungle on the hunt"><figcaption>Middle</figcaption></figure><figure><img src="media/chase_3_end.jpg" alt="Arriving at Darwin's treehouse"><figcaption>End</figcaption></figure></div>
         <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="https://yorick1125.itch.io/chase">Play Game</a></div>
       </div>
 
@@ -212,7 +214,7 @@
         <div class="chap">Chapter 1</div>
         <h2>Play Darwin's Garden</h2>
         <p>Meet Darwin. With a stick, a stone and the scientific method, grow every nutrient a human body needs - and collect a card for every crop.</p>
-        <div class="thumbs"><img src="media/08_first_planting.jpg" alt=""><img src="media/09_first_card.jpg" alt=""><img src="media/10_everything_we_grew.jpg" alt=""></div>
+        <div class="thumbs"><figure><img src="media/dg_1_begin.jpg" alt="Planting the first experiment"><figcaption>Beginning</figcaption></figure><figure><img src="media/dg_2_middle.jpg" alt="A new crop card"><figcaption>Middle</figcaption></figure><figure><img src="media/dg_3_end.jpg" alt="No Labels - the finale"><figcaption>End</figcaption></figure></div>
         <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="https://yorick1125.itch.io/darwins-garden">Play Game</a></div>
       </div>
 
@@ -220,7 +222,7 @@
         <div class="chap">Chapter 2 - includes Chapters 0 and 1</div>
         <h2>Buy Theory of Everything</h2>
         <p>Floor, walls, plumbing, power, a truck, a server room, a rocket - 18 real trades, one treehouse at a time, until you build a robot that builds houses.</p>
-        <div class="thumbs"><img src="media/12_toe_blueprint.jpg" alt=""><img src="media/13_toe_painting.jpg" alt=""></div>
+        <div class="thumbs"><figure><img src="media/toe_1_begin.jpg" alt="An empty blueprint, 18 jobs to go"><figcaption>Beginning</figcaption></figure><figure><img src="media/toe_2_middle.jpg" alt="Wiring the solar panel"><figcaption>Middle</figcaption></figure><figure><img src="media/toe_3_end.jpg" alt="Every job done - the homestead built"><figcaption>End</figcaption></figure></div>
         <div class="action"><span class="price">$0.99 USD</span><a class="btn" href="https://yorick1125.itch.io/theory-of-everything">Add to Cart</a></div>
       </div>
 
@@ -273,7 +275,6 @@
           <li>Real science, real history, real trades - learned by doing, not reading</li>
           <li>Plays in your browser on phone or PC, no install</li>
         </ul>
-        <img src="media/11_no_labels.jpg" alt="" style="max-width:300px">
       </div>
 
       <a id="sysreq"></a>
@@ -320,9 +321,33 @@
 </footer>
 
 <script>
+// Anonymous site counters (no cookies, no ids, no IP stored): one "visit" per browser session + which button got clicked.
+// OFF until SITE_ENDPOINT is set to https://<ref>.supabase.co/functions/v1/track (see godot/server/analytics/README.md).
+const SITE_ENDPOINT = '';
+const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.hash || location.protocol === 'file:';
+function siteTrack(e, target){
+  if (TRACK_OFF) return;
+  const body = JSON.stringify({ g: 'site', e, ed: target || 'page', v: '1', p: 'web', d: 0 });
+  try { navigator.sendBeacon(SITE_ENDPOINT, new Blob([body], { type: 'application/json' })) || fetch(SITE_ENDPOINT, { method: 'POST', body, keepalive: true }); } catch (_) {}
+}
+if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit'); }
+const TARGETS = [['itch.io/chase','chase'], ['itch.io/darwins-garden','darwins-garden'], ['itch.io/theory-of-everything','theory-of-everything'],
+  ['tiktok.com','devlog'], ['yorick1125.itch.io','developer']];
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href]'); if (!a) return;
+  const hit = TARGETS.find(([k]) => a.href.includes(k)); if (hit) siteTrack('click', hit[1]);
+});
+let trailerCounted = false;
+document.getElementById('trailer').addEventListener('play', ev => {
+  if (!trailerCounted && ev.isTrusted && !ev.target.muted) { trailerCounted = true; siteTrack('click', 'trailer'); }
+});
+document.getElementById('trailer').addEventListener('volumechange', ev => {
+  if (!trailerCounted && !ev.target.muted) { trailerCounted = true; siteTrack('click', 'trailer'); }
+});
+
 // Media strip: trailer first, then screenshots. Clicking swaps the stage, like a store page.
 const SHOTS = ["14_chase_run","04_chase_vine_swing","01_title","03_seat_21D","05_snake","06_sunset_walk","07_telescope",
-  "08_first_planting","09_first_card","10_everything_we_grew","12_toe_blueprint","13_toe_painting","11_no_labels"];
+  "08_first_planting","09_first_card","10_everything_we_grew","12_toe_blueprint","13_toe_painting","no_labels_crack"];
 const stage = document.getElementById('stage'), strip = document.getElementById('strip');
 const video = document.getElementById('trailer');
 function select(btn, item){
