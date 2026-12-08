@@ -78,29 +78,12 @@
   #gate button{margin-top:12px;width:100%;padding:10px;background:#a970ff;border:0;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
   #gate .err{color:#ff7a8a;min-height:18px;margin-top:10px;font-size:13px}
 </style>
-<div id="gate"><form autocomplete="off">
-  <h2>UtopAi Admin</h2><p>Enter the admin password.</p>
-  <input id="gatePw" type="password" placeholder="Password" autofocus>
-  <button type="submit">Unlock</button><div class="err" id="gateErr"></div>
+<div id="gate"><form>
+  <h2>UtopAi Admin</h2><p>Log in once on this device - it stays logged in.</p>
+  <input id="gateUser" type="text" value="admin" autocomplete="username" hidden><input id="gatePw" type="password" placeholder="Password" autocomplete="current-password" autofocus>
+  <button type="submit">Log in</button><div class="err" id="gateErr"></div>
 </form></div>
-<script>
-// Admin password gate. Only the SHA-256 of the password is in this file. It hides the page from visitors;
-// the stats themselves are still protected by the admin token on the server.
-(() => {
-  const H = '51e4e6500334cf94819b01a360a9cf93d9b2c5c4ff0d03aa35565408631a1721', K = 'utopai_admin_ok';
-  const open = () => document.body.classList.remove('locked');
-  if (sessionStorage.getItem(K) === H) return open();
-  const f = document.querySelector('#gate form');
-  f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const pw = document.getElementById('gatePw').value.trim().toLowerCase();
-    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
-    const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
-    if (hex === H) { sessionStorage.setItem(K, H); open(); }
-    else { document.getElementById('gateErr').textContent = 'Wrong password.'; f.reset(); }
-  });
-})();
-</script>
+<!-- the login is handled in the main script: the password is checked by the server (admin-stats), never stored as a hash in this page -->
 <header><div class="in">
   <a class="brand" href="index.html"><span class="gem"></span>UtopAi</a><span class="pill">Admin</span>
   <span class="status" id="status">Not connected</span>
@@ -112,7 +95,7 @@
   <div class="bar">
     <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button><button data-days="365">1 year</button>
     <span class="sp"></span>
-    <button id="refresh">Refresh</button><button id="settingsBtn">Settings</button>
+    <button id="refresh">Refresh</button><button id="settingsBtn">Log out</button>
   </div>
 
   <h2>Goal</h2>
@@ -144,15 +127,7 @@
   </div>
 </main>
 
-<dialog id="settings">
-  <b style="color:#fff">Connect your analytics</b>
-  <p class="note">Saved only in this browser. Never put the token in a file or a public page.</p>
-  <label>admin-stats URL</label><input id="sUrl" placeholder="https://xxxx.supabase.co/functions/v1/admin-stats">
-  <label>Admin token</label><input id="sTok" type="password" placeholder="the ADMIN_TOKEN secret">
-  <div style="display:flex;gap:6px;margin-top:14px;justify-content:flex-end">
-    <button class="btn" id="sForget">Forget</button><button class="btn" id="sCancel">Cancel</button><button class="btn" id="sSave" style="background:var(--accent);color:#fff">Save</button>
-  </div>
-</dialog>
+
 
 <div class="tip" id="tip"></div>
 
@@ -167,6 +142,7 @@ const SITE_LABELS = { trailer: 'Trailer (sound on)', chase: 'Play Chase', 'darwi
 const MONTHLY_GOAL = 5000; // USD - the $5k/month target
 const DEMO = new URLSearchParams(location.search).has('demo');
 const LS = 'utopai_admin';
+const STATS_URL = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/admin-stats';
 let cfg = JSON.parse(localStorage.getItem(LS) || '{}');
 let days = 30, data = null;
 
@@ -180,14 +156,16 @@ const dayList = n => { const out = []; const t = new Date(); t.setUTCHours(0,0,0
 // ---------- data ----------
 async function load(){
   if (DEMO){ data = demoData(); $('#demoNote').hidden = false; $('#status').textContent = 'Demo mode'; render(); return; }
-  if (!cfg.url || !cfg.token){ data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Not connected - open Settings'; render(); return; }
+  if (!cfg.pw && !cfg.token){ lock(''); return; }
   $('#status').textContent = 'Loading...';
   try {
-    const r = await fetch(cfg.url + '?days=400', { headers: { 'x-admin-token': cfg.token } });
-    if (!r.ok) throw new Error(r.status === 401 ? 'wrong token' : 'HTTP ' + r.status);
+    const r = await fetch((cfg.url || STATS_URL) + '?days=400', { headers: cfg.pw ? { 'x-admin-password': encodeURIComponent(cfg.pw) } : { 'x-admin-token': cfg.token } });
+    if (r.status === 401){ cfg = {}; localStorage.removeItem(LS); lock('Wrong password.'); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    document.body.classList.remove('locked');
     data = await r.json();
     $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString() + (data.revenue_error ? ' · sales: ' + data.revenue_error : '');
-  } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; }
+  } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; }
   render();
 }
 // ---------- aggregation ----------
@@ -359,13 +337,12 @@ function demoData(){
 document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b)); days = +b.dataset.days; render(); });
 $('#refresh').onclick = load;
-const dlg = $('#settings');
-$('#settingsBtn').onclick = () => { $('#sUrl').value = cfg.url || 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/admin-stats'; $('#sTok').value = cfg.token || ''; dlg.showModal(); };
-$('#sCancel').onclick = () => dlg.close();
-$('#sForget').onclick = () => { cfg = {}; localStorage.removeItem(LS); dlg.close(); load(); };
-$('#sSave').onclick = () => { cfg = { url: $('#sUrl').value.trim(), token: $('#sTok').value.trim() };
-  if (!/^https:\/\//.test(cfg.url)) { alert('The URL must start with https://'); return; }
-  localStorage.setItem(LS, JSON.stringify(cfg)); dlg.close(); load(); };
+// ---------- login (one admin password, checked by the server; remembered on this device) ----------
+function lock(msg){ document.body.classList.add('locked'); $('#gateErr').textContent = msg || ''; $('#gatePw').value = ''; $('#gatePw').focus(); }
+$('#gate form').addEventListener('submit', e => { e.preventDefault(); const pw = $('#gatePw').value; if (!pw) return;
+  cfg = { pw }; localStorage.setItem(LS, JSON.stringify(cfg)); $('#gateErr').textContent = 'Checking...'; load(); });
+$('#settingsBtn').onclick = () => { cfg = {}; localStorage.removeItem(LS); lock(''); };
+if (DEMO) document.body.classList.remove('locked');
 load();
 </script>
 </body>
