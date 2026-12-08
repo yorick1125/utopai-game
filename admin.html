@@ -58,8 +58,6 @@
   td{padding:5px 6px;border-bottom:1px solid #ffffff0a}
   td.n,th.n{text-align:right}
   details{margin-top:8px;font-size:12px;color:var(--text2)} summary{cursor:pointer}
-  form.rev{display:flex;gap:6px;flex-wrap:wrap;align-items:end;margin:8px 0 12px}
-  form.rev label{display:flex;flex-direction:column;font-size:11px;color:var(--text2);gap:2px}
   input,select{background:#120a20;color:var(--text);border:1px solid var(--line);padding:6px 8px;font-size:13px;border-radius:2px}
   .x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px} .x:hover{color:#fff}
   dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);padding:18px;max-width:520px}
@@ -137,23 +135,13 @@
   </div>
   <p class="note">Players = game sessions on a device (anonymous counter, no accounts). One person on two devices counts twice; "new" = first day on that device.</p>
 
+  <h2>Theory of Everything sales</h2>
+  <p class="note">Read live from Stripe: every paid purchase through the Theory of Everything checkout. Chase and Darwin's Garden are free, so they have no revenue. Gross, before Stripe fees.</p>
+  <div class="tiles" id="revTiles"></div>
   <div class="chart" style="margin-top:10px">
-    <div class="head"><b>Revenue per month (USD)</b><span class="legend" id="revLegend"></span></div>
+    <div class="head"><b>Sales revenue per month (USD)</b></div>
     <div id="revChart"></div>
   </div>
-
-  <h2>Revenue entries</h2>
-  <p class="note">Copy each payout / sales batch here from the itch dashboard (or Stripe, Google Play later). Gross before platform fees.</p>
-  <form class="rev" id="revForm">
-    <label>Date<input type="date" name="day" required></label>
-    <label>Game<select name="game"></select></label>
-    <label>Source<select name="source"><option>itch</option><option>stripe</option><option>google-play</option><option>app-store</option><option>crazygames</option><option>other</option></select></label>
-    <label>Sales<input type="number" name="sales" min="0" value="1" style="width:80px"></label>
-    <label>Gross USD<input type="number" name="gross" min="0" step="0.01" value="0.99" style="width:100px"></label>
-    <label>Note<input name="note" maxlength="200" style="width:180px"></label>
-    <button class="btn" type="submit">Add</button>
-  </form>
-  <div id="revTable"></div>
 </main>
 
 <dialog id="settings">
@@ -170,9 +158,9 @@
 
 <script>
 const GAMES = [
-  { id: 'chase',                name: 'Chase',                ch: 'Chapter 0', color: 'var(--c-chase)', hex: '#d9822b' },
-  { id: 'darwins-garden',       name: "Darwin's Garden",      ch: 'Chapter 1', color: 'var(--c-dg)',    hex: '#2fa37a' },
-  { id: 'theory-of-everything', name: 'Theory of Everything', ch: 'Chapter 2', color: 'var(--c-toe)',   hex: '#a07af0' },
+  { id: 'chase',                name: 'Chase',                ch: 'Chapter 0 · free',  color: 'var(--c-chase)', hex: '#d9822b' },
+  { id: 'darwins-garden',       name: "Darwin's Garden",      ch: 'Chapter 1 · free',  color: 'var(--c-dg)',    hex: '#2fa37a' },
+  { id: 'theory-of-everything', name: 'Theory of Everything', ch: 'Chapter 2 · $0.99', color: 'var(--c-toe)',   hex: '#a07af0', paid: true },
 ];
 const SITE_LABELS = { trailer: 'Trailer (sound on)', chase: 'Play Chase', 'darwins-garden': "Play Darwin's Garden",
   'theory-of-everything': 'Buy Theory of Everything', developer: 'Developer page', devlog: 'Devlog (TikTok)' };
@@ -198,17 +186,10 @@ async function load(){
     const r = await fetch(cfg.url + '?days=400', { headers: { 'x-admin-token': cfg.token } });
     if (!r.ok) throw new Error(r.status === 401 ? 'wrong token' : 'HTTP ' + r.status);
     data = await r.json();
-    $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString();
+    $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString() + (data.revenue_error ? ' · sales: ' + data.revenue_error : '');
   } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; }
   render();
 }
-async function api(method, body){
-  if (DEMO){ alert('Demo mode - nothing is saved.'); return null; }
-  const r = await fetch(cfg.url, { method, headers: { 'x-admin-token': cfg.token, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  if (!r.ok) { alert('Failed: HTTP ' + r.status); return null; }
-  return r.json();
-}
-
 // ---------- aggregation ----------
 function sumIn(rows, from, to, f){ return rows.filter(r => r.day >= from && r.day <= to).reduce((a, r) => a + f(r), 0); }
 function periods(){
@@ -230,9 +211,9 @@ function render(){
 
   // goal: this calendar month
   const m = iso(new Date()).slice(0, 7);
-  const monthC = rev.filter(r => r.day.startsWith(m)).reduce((a, r) => a + Number(r.gross_cents), 0);
+  const monthC = rev.filter(r => r.day.startsWith(m)).reduce((a, r) => a + r.cents, 0);
   const pct = Math.min(100, monthC / (MONTHLY_GOAL * 100) * 100);
-  $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
+  $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Theory of Everything revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
     <div class="v">${usd(monthC)} <span style="font-size:14px;color:var(--text2)">${pct.toFixed(1)}%</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>`;
 
   // website
@@ -256,13 +237,14 @@ function render(){
     const rows = pl.filter(r => r.game === g.id);
     const now = sumIn(rows, P.from, P.to, r => r.sessions), prev = sumIn(rows, P.pFrom, P.pTo, r => r.sessions);
     const nw = sumIn(rows, P.from, P.to, r => r.new_players);
-    const grows = rev.filter(r => r.game === g.id);
-    const rNow = sumIn(grows, P.from, P.to, r => Number(r.gross_cents)), rPrev = sumIn(grows, P.pFrom, P.pTo, r => Number(r.gross_cents));
-    const rAll = grows.reduce((a, r) => a + Number(r.gross_cents), 0), sales = sumIn(grows, P.from, P.to, r => r.sales);
     const series = dl.map(d => rows.filter(r => r.day === d).reduce((a, r) => a + r.sessions, 0));
+    const rNow = sumIn(rev, P.from, P.to, r => r.cents), rPrev = sumIn(rev, P.pFrom, P.pTo, r => r.cents);
+    const sold = rev.filter(r => r.day >= P.from && r.day <= P.to).length;
+    const second = g.paid ? tile('Revenue', usd(rNow), delta(rNow, rPrev) + `<br><span class="d">${fmt(sold)} sales</span>`)
+      : tile('New players', fmt(nw), `<span class="d">${now ? (nw / now * 100).toFixed(0) : 0}% of sessions</span>`);
     return `<div class="game"><h3><span class="sw" style="background:${g.color}"></span>${esc(g.name)}<small>${g.ch}</small></h3>
-      <div class="two">${tile('Players', fmt(now), delta(now, prev) + `<br><span class="d">${fmt(nw)} new</span>`)}
-      ${tile('Revenue', usd(rNow), delta(rNow, rPrev) + `<br><span class="d">${fmt(sales)} sales · ${usd(rAll)} all time</span>`)}</div>
+      <div class="two">${tile('Players', fmt(now), delta(now, prev) + (g.paid ? `<br><span class="d">${fmt(nw)} new</span>` : ''))}
+      ${second}</div>
       ${spark(series, g.hex)}</div>`;
   }).join('');
 
@@ -273,17 +255,13 @@ function render(){
   $('#playersTable').innerHTML = `<table><tr><th>Day</th>${GAMES.map(g => `<th class="n">${esc(g.name)}</th>`).join('')}</tr>` +
     dl.slice().reverse().map((d, i) => `<tr><td>${d}</td>${sets.map(s => `<td class="n">${fmt(s.vals[dl.length - 1 - i])}</td>`).join('')}</tr>`).join('') + '</table>';
 
-  // revenue per month (last 12 months, grouped bars)
+  // ToE sales (Stripe): tiles + revenue per month, last 12 months
+  const all = rev.reduce((a, r) => a + r.cents, 0);
+  $('#revTiles').innerHTML = tile('Sales (' + days + ' days)', fmt(rev.filter(r => r.day >= P.from && r.day <= P.to).length), '')
+    + tile('Revenue (' + days + ' days)', usd(sumIn(rev, P.from, P.to, r => r.cents)), delta(sumIn(rev, P.from, P.to, r => r.cents), sumIn(rev, P.pFrom, P.pTo, r => r.cents)))
+    + tile('Revenue (last 400 days)', usd(all), `<span class="d">${fmt(rev.length)} sales</span>`);
   const months = []; const t = new Date(); for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - i, 1)); months.push(iso(d).slice(0, 7)); }
-  $('#revLegend').innerHTML = $('#playersLegend').innerHTML;
-  groupedBars('#revChart', months, GAMES.map(g => ({ name: g.name, hex: g.hex, vals: months.map(mm => rev.filter(r => r.game === g.id && r.day.startsWith(mm)).reduce((a, r) => a + Number(r.gross_cents), 0) / 100) })));
-
-  // entries table
-  $('#revTable').innerHTML = rev.length ? `<table><tr><th>Date</th><th>Game</th><th>Source</th><th class="n">Sales</th><th class="n">Gross</th><th>Note</th><th></th></tr>` +
-    rev.map(r => `<tr><td>${esc(r.day)}</td><td>${esc((GAMES.find(g => g.id === r.game) || { name: r.game }).name)}</td><td>${esc(r.source)}</td>
-      <td class="n">${fmt(r.sales)}</td><td class="n">${usd(Number(r.gross_cents))}</td><td>${esc(r.note || '')}</td>
-      <td><button class="x" title="Delete" data-del="${Number(r.id)}">&#10005;</button></td></tr>`).join('') + '</table>'
-    : '<div class="empty">No revenue recorded yet.</div>';
+  groupedBars('#revChart', months, [{ name: 'Theory of Everything', hex: '#a07af0', vals: months.map(mm => rev.filter(r => r.day.startsWith(mm)).reduce((a, r) => a + r.cents, 0) / 100) }]);
 }
 function tile(k, v, d){ return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d || ''}</div>`; }
 
@@ -370,10 +348,9 @@ function demoData(){
       const s = Math.round(base * grow * (0.7 + rnd() * 0.6)); players.push({ day: d, game: g, sessions: s, new_players: Math.round(s * 0.6) }); });
     site.push({ day: d, event: 'visit', target: 'page', n: Math.round(60 * grow * (0.7 + rnd() * 0.6)) });
     Object.keys(SITE_LABELS).forEach((k, j) => site.push({ day: d, event: 'click', target: k, n: Math.round([9, 12, 6, 3, 2, 4][j] * grow * rnd()) }));
-    if (i % 7 === 0) revenue.push({ id: i, day: d, game: 'theory-of-everything', source: 'itch', sales: Math.round(8 * grow * rnd()) + 1, gross_cents: 0, note: 'weekly (demo)' });
+    for (let n = Math.round(1.2 * grow * rnd() * 2); n > 0; n--) revenue.push({ day: d, cents: 99, currency: 'usd' });
   });
-  revenue.forEach(r => r.gross_cents = r.sales * 99);
-  return { players, site, revenue: revenue.reverse() };
+  return { players, site, revenue };
 }
 
 // ---------- wiring ----------
@@ -381,21 +358,12 @@ document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b)); days = +b.dataset.days; render(); });
 $('#refresh').onclick = load;
 const dlg = $('#settings');
-$('#settingsBtn').onclick = () => { $('#sUrl').value = cfg.url || ''; $('#sTok').value = cfg.token || ''; dlg.showModal(); };
+$('#settingsBtn').onclick = () => { $('#sUrl').value = cfg.url || 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/admin-stats'; $('#sTok').value = cfg.token || ''; dlg.showModal(); };
 $('#sCancel').onclick = () => dlg.close();
 $('#sForget').onclick = () => { cfg = {}; localStorage.removeItem(LS); dlg.close(); load(); };
 $('#sSave').onclick = () => { cfg = { url: $('#sUrl').value.trim(), token: $('#sTok').value.trim() };
   if (!/^https:\/\//.test(cfg.url)) { alert('The URL must start with https://'); return; }
   localStorage.setItem(LS, JSON.stringify(cfg)); dlg.close(); load(); };
-const form = $('#revForm');
-form.game.innerHTML = GAMES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
-form.game.value = 'theory-of-everything'; form.day.value = iso(new Date());
-form.onsubmit = async ev => { ev.preventDefault();
-  const row = await api('POST', { day: form.day.value, game: form.game.value, source: form.source.value, sales: +form.sales.value,
-    gross_cents: Math.round(parseFloat(form.gross.value || '0') * 100), note: form.note.value });
-  if (row) { data.revenue.unshift(row); data.revenue.sort((a, b) => b.day.localeCompare(a.day)); render(); form.note.value = ''; } };
-$('#revTable').onclick = async ev => { const id = ev.target.dataset && ev.target.dataset.del; if (!id || !confirm('Delete this entry?')) return;
-  if (await api('DELETE', { id: +id })) { data.revenue = data.revenue.filter(r => Number(r.id) !== +id); render(); } };
 load();
 </script>
 </body>

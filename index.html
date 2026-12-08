@@ -358,7 +358,7 @@
 <script>
 // Anonymous site counters (no cookies, no ids, no IP stored): one "visit" per browser session + which button got clicked.
 // OFF until SITE_ENDPOINT is set to https://<ref>.supabase.co/functions/v1/track (see godot/server/analytics/README.md).
-const SITE_ENDPOINT = '';
+const SITE_ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/track';
 const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.hash || location.protocol === 'file:';
 function siteTrack(e, target){
   if (TRACK_OFF) return;
