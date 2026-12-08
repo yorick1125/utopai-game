@@ -363,7 +363,8 @@ const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.hash || loca
 function siteTrack(e, target){
   if (TRACK_OFF) return;
   const body = JSON.stringify({ g: 'site', e, ed: target || 'page', v: '1', p: 'web', d: 0 });
-  try { navigator.sendBeacon(SITE_ENDPOINT, new Blob([body], { type: 'application/json' })) || fetch(SITE_ENDPOINT, { method: 'POST', body, keepalive: true }); } catch (_) {}
+  // text/plain on purpose: a JSON-typed beacon needs a CORS preflight, which beacons fail, so it was silently dropped.
+  try { navigator.sendBeacon(SITE_ENDPOINT, new Blob([body], { type: 'text/plain' })) || fetch(SITE_ENDPOINT, { method: 'POST', body, keepalive: true }); } catch (_) {}
 }
 if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit'); }
 // THEORY OF EVERYTHING: Add to Cart -> Stripe Checkout (a Stripe Payment Link). After paying, Stripe sends the
