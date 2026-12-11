@@ -108,6 +108,13 @@
     <div class="chart"><div class="head"><b>Clicks by button</b></div><div id="clicksChart"></div></div>
   </div>
 
+  <h2>Where players come from</h2>
+  <div class="grid2">
+    <div class="chart"><div class="head"><b>Plays by source</b></div><div id="srcTable"></div></div>
+    <div class="chart"><div class="head"><b>Links to post</b></div><div id="srcLinks"></div></div>
+  </div>
+  <p class="note">Source = the ?ref= tag on your link, or else the app / site the player came from. "Says" = answers to the optional "How did you find us?" question. Direct = typed, or the app hid where it came from. Counts website plays only, not itch.</p>
+
   <h2>Games</h2>
   <div class="games" id="games"></div>
 
@@ -117,6 +124,11 @@
     <details><summary>Show as table</summary><div id="playersTable"></div></details>
   </div>
   <p class="note">Players = game sessions on a device (anonymous counter, no accounts). One person on two devices counts twice; "new" = first day on that device.</p>
+
+  <h2>Darwin's Garden: retention &amp; funnel</h2>
+  <div class="tiles" id="dgTiles"></div>
+  <div class="chart" style="margin-top:10px"><div class="head"><b>Where players stop</b></div><div id="dropChart" style="max-width:560px;margin:0 auto"></div></div>
+  <p class="note">D1 / D7 / D30 = players who came back 1, 7 or 30 days after their first day, out of new players in this window (an estimate from anonymous counts; meaningful from ~100 new players). Funnel = sessions that reached each step. "Free ToE left" = the first-50-free offer counter.</p>
 
   <h2>Theory of Everything sales</h2>
   <p class="note">Read live from Stripe: every paid purchase through the Theory of Everything checkout. Chase and Darwin's Garden are free, so they have no revenue. Gross, before Stripe fees.</p>
@@ -194,6 +206,17 @@ function render(){
   $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Theory of Everything revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
     <div class="v">${usd(monthC)} <span style="font-size:14px;color:var(--text2)">${pct.toFixed(1)}%</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>`;
 
+  // Darwin's Garden: retention + funnel (+ the first-50-free counter)
+  const ev = (D.events || {})['darwins-garden'] || {}, rt = (D.retention || {})['darwins-garden'] || { new_players: 0, d1: 0, d7: 0, d30: 0 };
+  const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '-';
+  $('#dgTiles').innerHTML = [['New players', fmt(rt.new_players)], ['D1 return', pc(rt.d1, rt.new_players)], ['D7 return', pc(rt.d7, rt.new_players)], ['D30 return', pc(rt.d30, rt.new_players)],
+    ['Sessions 5+ min', fmt(ev.session5 || 0)], ['15+ min', fmt(ev.session15 || 0)], ['30+ min', fmt(ev.session30 || 0)],
+    ['Reached the end', fmt(ev.end_screen || 0)], ['Saw the ToE paywall', fmt(ev.paywall || 0)], ['Tapped Buy', fmt(ev.toe_click || 0) + ' <span style="font-size:13px">' + pc(ev.toe_click || 0, ev.paywall || 0) + '</span>'],
+    ['Free ToE claims', fmt(ev.toe_claim || 0)], ['Free ToE left', D.toe_free_left == null ? '-' : fmt(D.toe_free_left)], ['Shares', fmt(ev.share || 0)], ['Visits from shares', fmt((D.site || []).filter(r => r.event === 'visit' && r.target === 'share').reduce((t, r) => t + r.n, 0))], ['Golden crops', fmt(ev.golden || 0)]]
+    .map(([k, v]) => tile(k, v)).join('');
+  // where players stop: each step as a share of the sessions that loaded the game
+  hbars('#dropChart', [['Loaded', 'loaded'], ['Pressed Start', 'start'], ['Hunt starts', 'chase_start'], ['Hunt ends', 'chase_end'], ['Farm: seeds', 'at_seeds'], ['Fills the gourd', 'at_fill'], ['Makes the hoe', 'at_hoe'], ['Plants', 'at_plant'], ['First harvest', 'first_harvest'], ['Half the needs', 'half'], ['Egg hunt', 'at_eggs'], ['All needs', 'full'], ['End screen', 'end_screen'], ['ToE paywall', 'paywall'], ['Tapped Buy', 'toe_click']].map(([k, e]) => ({ label: k, v: ev[e] || 0 })));
+
   // website
   const site = D.site || [];
   const visits = sumIn(site.filter(r => r.event === 'visit'), P.from, P.to, r => r.n);
@@ -208,6 +231,14 @@ function render(){
   lineChart('#visitsChart', dl, [{ name: 'Visits', hex: '#a970ff', vals: dl.map(d => vByDay[d]) }], 230, false, 520);
   const byT = {}; clicks.forEach(r => byT[r.target] = (byT[r.target] || 0) + r.n);
   hbars('#clicksChart', Object.keys(SITE_LABELS).map(k => ({ label: SITE_LABELS[k], v: byT[k] || 0 })));
+
+  // where players come from
+  const SRC = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', itch: 'itch.io', friend: 'A friend / shared garden', other: 'Other', direct: 'Direct' };
+  const inP = (D.sources || []).filter(r => r.day >= P.from && r.day <= P.to);
+  const cnt = (s, g, e) => fmt(inP.filter(r => r.source === s && r.game === g && r.event === e).reduce((a, r) => a + r.n, 0));
+  $('#srcTable').innerHTML = `<table><tr><th>Source</th><th class="n">Visits</th><th class="n">Chase</th><th class="n">Darwin's Garden</th><th class="n">ToE</th><th class="n">Says</th></tr>` +
+    Object.keys(SRC).map(s => `<tr><td>${SRC[s]}</td><td class="n">${cnt(s, 'site', 'visit')}</td><td class="n">${cnt(s, 'chase', 'source')}</td><td class="n">${cnt(s, 'darwins-garden', 'source')}</td><td class="n">${cnt(s, 'theory-of-everything', 'source')}</td><td class="n">${cnt(s, 'site', 'found')}</td></tr>`).join('') + '</table>';
+  $('#srcLinks').innerHTML = '<table>' + ['tiktok', 'instagram', 'youtube', 'linkedin', 'other'].map(s => `<tr><td>${SRC[s]}</td><td><input readonly onclick="this.select()" style="width:100%" value="https://yorick1125.github.io/utopai-game/?ref=${s}"></td></tr>`).join('') + '</table>';
 
   // games
   const pl = D.players || [];
@@ -291,7 +322,7 @@ function hbars(sel, rows){
       <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
   el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const r = rows[+rc.dataset.i], b = el.getBoundingClientRect();
-    showTip(el, `<b>${esc(r.label)}</b><div>${fmt(r.v)} clicks</div>`, ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
+    showTip(el, `<b>${esc(r.label)}</b><div>${fmt(r.v)}</div>`, ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
 }
 
 function groupedBars(sel, xs, sets){
@@ -321,16 +352,17 @@ function spark(vals, hex){
 // ---------- demo numbers (clearly labelled on screen) ----------
 function demoData(){
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const dl = dayList(400), players = [], site = [], revenue = [];
+  const dl = dayList(400), players = [], site = [], revenue = [], sources = [];
   dl.forEach((d, i) => {
     const grow = 0.3 + i / 400;
     [['chase', 40], ['darwins-garden', 22], ['theory-of-everything', 6]].forEach(([g, base]) => {
       const s = Math.round(base * grow * (0.7 + rnd() * 0.6)); players.push({ day: d, game: g, sessions: s, new_players: Math.round(s * 0.6) }); });
     site.push({ day: d, event: 'visit', target: 'page', n: Math.round(60 * grow * (0.7 + rnd() * 0.6)) });
     Object.keys(SITE_LABELS).forEach((k, j) => site.push({ day: d, event: 'click', target: k, n: Math.round([9, 12, 6, 3, 2, 4][j] * grow * rnd()) }));
+    ['tiktok', 'instagram', 'youtube', 'direct'].forEach((s, j) => { [['site', 'visit'], ['chase', 'source'], ['darwins-garden', 'source']].forEach(([g, e]) => sources.push({ day: d, game: g, event: e, source: s, n: Math.round([8, 3, 2, 4][j] * grow * rnd()) })); });
     for (let n = Math.round(1.2 * grow * rnd() * 2); n > 0; n--) revenue.push({ day: d, cents: 99, currency: 'usd' });
   });
-  return { players, site, revenue };
+  return { players, site, sources, revenue };
 }
 
 // ---------- wiring ----------

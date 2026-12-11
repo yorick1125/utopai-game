@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darwin's Garden - UtopAi</title><meta name="description" content="Grow the food. Learn the science. Make a hoe from a stick and a stone, plant real experiments and collect a card for every crop.">
+<link rel="canonical" href="https://yorick1125.github.io/utopai-game/darwins-garden.html"><meta property="og:title" content="Darwin's Garden"><meta property="og:description" content="Grow the food. Learn the science.">
+<meta property="og:image" content="https://yorick1125.github.io/utopai-game/media/dg_2_middle.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#160b26;color:#d9cdef;font:16px/1.55 Arial,Helvetica,sans-serif;text-align:center}a{color:#c9a8ff}
+header{padding:16px;background:#120822}header a{color:#fff;font-size:24px;font-weight:700;text-decoration:none}main{max-width:860px;margin:0 auto;padding:28px 18px 48px}
+small{color:#b9a8da;letter-spacing:.14em;text-transform:uppercase}h1{color:#fff;font-size:clamp(34px,8vw,56px);line-height:1.1;margin:6px 0}.hook{font-size:20px;color:#fff;margin:0 0 20px}
+.hero{width:100%;max-height:460px;object-fit:cover;border:1px solid #3f2a66;border-radius:6px}.btn{display:block;width:min(420px,100%);margin:20px auto 8px;padding:18px;border-radius:6px;font-size:20px;font-weight:700;text-decoration:none;color:#1c2b00;background:#a4d007}.btn:hover{filter:brightness(1.1)}
+.note{font-size:14px;color:#b9a8da;margin:0 0 30px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 24px}.three b{display:block;color:#fff}.three img{width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid #3f2a66;border-radius:4px}
+nav{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:24px}@media(max-width:640px){.three.text{grid-template-columns:1fr}.three{gap:8px}}
+</style></head><body>
+<header><a href="index.html">UtopAi</a></header>
+<main><small>Chapter 1</small><h1>Darwin's Garden</h1><p class="hook">Grow the food. Learn the science.</p>
+<img class="hero" src="media/dg_2_middle.jpg" alt="Darwin's Garden gameplay">
+<a class="btn" id="cta" href="play/darwins-garden.html">Play free</a><p class="note">Free. Plays in your browser, on a phone or a computer.</p>
+<div class="three text"><div><b>Story</b>Chase and Luna meet Darwin, a kid who knows how to rebuild civilisation but needs someone else to be his hands.</div><div><b>Gameplay</b>Make a hoe from a stick and a stone, plant real experiments and collect a card for every crop.</div><div><b>You learn</b>The scientific method, and what each vitamin and mineral does.</div></div>
+<div class="three"><img loading="lazy" src="media/dg_1_begin.jpg" alt="Beginning"><img loading="lazy" src="media/dg_2_middle.jpg" alt="Middle"><img loading="lazy" src="media/dg_3_end.jpg" alt="End"></div>
+<nav><a href="chase.html">Chase</a><a href="theory-of-everything.html">Theory of Everything</a><a href="index.html">All chapters</a></nav></main>
+<script src="source.js"></script><script>
+if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); utopaiSend('site', 'visit', 'src-' + utopaiSource()); }
+document.getElementById('cta').addEventListener('click', () => utopaiSend('site', 'click', 'darwins-garden'));
+</script></body></html>

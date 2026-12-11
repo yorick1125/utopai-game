@@ -170,6 +170,7 @@
     .buy .thumbs{gap:6px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#found button{margin:0 0 0 6px;padding:4px 10px;background:#2a1846;border:1px solid #3f2a66;border-radius:3px;color:#d9cdef;font:inherit;cursor:pointer}#found button:hover{border-color:#a970ff}
 </style>
 </head>
 <body>
@@ -350,11 +351,13 @@
     <span class="brand"><svg class="africa" style="width:26px;height:28px" aria-label="Africa"><use href="#africa"/></svg>UtopAi</span>
     <div>
       <p>&copy; 2026 rocketdicer. All rights reserved.</p>
+      <p id="found">How did you find us? <span><button data-src="tiktok">TikTok</button><button data-src="instagram">Instagram</button><button data-src="youtube">YouTube</button><button data-src="friend">A friend</button><button data-src="other">Other</button></span></p>
       <p>UtopAi is an independent game. All trademarks are property of their respective owners.</p>
     </div>
   </div>
 </footer>
 
+<script src="source.js"></script>
 <script>
 // Anonymous site counters (no cookies, no ids, no IP stored): one "visit" per browser session + which button got clicked.
 // OFF until SITE_ENDPOINT is set to https://<ref>.supabase.co/functions/v1/track (see godot/server/analytics/README.md).
@@ -366,7 +369,11 @@ function siteTrack(e, target){
   // text/plain on purpose: a JSON-typed beacon needs a CORS preflight, which beacons fail, so it was silently dropped.
   try { navigator.sendBeacon(SITE_ENDPOINT, new Blob([body], { type: 'text/plain' })) || fetch(SITE_ENDPOINT, { method: 'POST', body, keepalive: true }); } catch (_) {}
 }
-if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit'); }
+if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit', new URLSearchParams(location.search).get('ref') === 'share' ? (utopaiSource(), 'share') : 'src-' + utopaiSource()); }   // ?ref=share = came from a shared Darwin's Garden picture
+// optional one-tap question in the footer, asked once per device
+(function(){ const f = document.getElementById('found'); let done = ''; try { done = localStorage.getItem('utopai_found'); } catch (_) {}
+  if (done) { f.hidden = true; return; }
+  f.querySelectorAll('button').forEach(b => b.onclick = () => { siteTrack('found', 'src-' + b.dataset.src); try { localStorage.setItem('utopai_found', '1'); } catch (_) {} f.textContent = 'Thank you!'; }); })();
 // THEORY OF EVERYTHING: Add to Cart -> Stripe Checkout (a Stripe Payment Link). After paying, Stripe sends the
 // buyer to play/theory-of-everything.html?session_id=..., where toe-play checks the payment and opens the game.
 // Paste the Payment Link (https://buy.stripe.com/...) here once it exists. Empty = checkout not open yet.

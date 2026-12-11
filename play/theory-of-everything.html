@@ -93,7 +93,8 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	<script src="../source.js" data-game="theory-of-everything"></script>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -109,6 +110,7 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+<script src="toe-party.js"></script>
 <script>
 // THEORY OF EVERYTHING (paid). Stripe Checkout sends the buyer here with ?session_id=cs_...; it is kept on this device so
 // the game opens again later. toe-play (server/store) checks with Stripe that the session is paid, then returns a link
@@ -120,25 +122,46 @@ function toePack() {
   const q = new URLSearchParams(location.search).get('session_id');
   if (q && /^cs_(live|test)_[A-Za-z0-9]+$/.test(q)) { try { localStorage.setItem('utopai_toe_session', q); } catch (e) {} history.replaceState(null, '', location.pathname); }
   let sid = q; try { sid = sid || localStorage.getItem('utopai_toe_session'); } catch (e) {}
+  // FIRST 50 FREE: Darwin's Garden's end screen sends ?claim=TOKEN (toe-claim); kept on this device like a purchase
+  const c = new URLSearchParams(location.search).get('claim');
+  if (c && /^[a-f0-9]{32}$/.test(c)) { try { localStorage.setItem('utopai_toe_claim', c); } catch (e) {} history.replaceState(null, '', location.pathname); }
+  let claim = c; try { claim = claim || localStorage.getItem('utopai_toe_claim'); } catch (e) {}
   const stop = (t) => { document.getElementById('toe-gate').innerHTML = t; document.getElementById('toe-gate').style.display = 'flex'; return new Promise(() => {}); };
-  if (!sid) return stop('<b>Theory of Everything</b><span>Get it for $0.99 to play - Chapters 0, 1 and 2 in your browser.</span><a href="' + BUY_URL + '">Get it</a>');
+  if (!sid && !claim) return stop('<b>Theory of Everything</b><span>Get it for $0.99 to play - Chapters 0, 1 and 2 in your browser.</span><a href="' + BUY_URL + '">Get it</a>');
   if (!PLAY_ENDPOINT) return stop('<b>Thank you!</b><span>Your purchase is saved on this device. The game opens here very soon - come back to this page.</span>');
-  return fetch(PLAY_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': PLAY_KEY }, body: JSON.stringify({ session_id: sid }) })
+  if (q) stop('<b>Opening your gift...</b><span>One second - confirming with Stripe.</span>');
+  return fetch(PLAY_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': PLAY_KEY }, body: JSON.stringify(sid ? { session_id: sid } : { claim }) })
     .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
     .then(({ ok, j }) => {
-      if (ok && j.url) return j.url;
+      if (ok && j.url) { if (j.free) reviewAsk();
+        document.getElementById('toe-gate').style.display = 'none';
+        // A verified purchase: Darwin's Garden (another tab) sees this flag, and a NEW one gets the celebration, once.
+        let fresh = false;
+        if (sid) { try { localStorage.setItem('utopai_toe_owned', '1'); fresh = !!q && localStorage.getItem('utopai_toe_party') !== q; localStorage.setItem('utopai_toe_party', sid); } catch (e) { fresh = !!q; } }
+        if (!fresh || !window.toeParty) return j.url;
+        const t0 = Date.now();
+        return toeParty().then(() => Date.now() - t0 > 480000 ? toePack() : j.url);   // the game link lasts 10 minutes
+      }
       if (j.error === 'not_paid') return stop('<b>Payment not finished</b><span>If you just paid, refresh in a minute.</span>');
       return stop('<b>Could not open the game</b><span>' + (j.error || 'network') + ' - refresh to try again.</span><a href="' + BUY_URL + '">Back</a>');
     }, () => stop('<b>No connection</b><span>Check your internet and refresh.</span>'));
 }
+// After a FREE copy: an optional, honest-review ask (never required, never "5 stars please"). Shown once.
+function reviewAsk() {
+  try { if (localStorage.getItem('utopai_toe_review_asked')) return; localStorage.setItem('utopai_toe_review_asked', '1'); } catch (e) { return; }
+  setTimeout(() => { const d = document.createElement('div'); d.id = 'toe-review';
+    d.innerHTML = 'You got this free as one of the first 50 players. If you have a minute later, an <b>honest</b> review - good or bad - helps a solo developer a lot. <a href="https://yorick1125.itch.io/theory-of-everything" target="_blank" rel="noopener">Review on itch.io</a> <button>Not now</button>';
+    d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 20000); }, 4000);
+}
 </script>
-<style>#toe-gate{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#160b26;color:#d9cdef;font:16px/1.5 Arial,sans-serif;text-align:center;padding:24px}
+<style>#toe-review{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;max-width:440px;background:#160b26;color:#d9cdef;border:1px solid #8d4dff;border-radius:6px;padding:12px 14px;font:14px/1.45 Arial,sans-serif}#toe-review a{color:#c7a6ff}#toe-review button{margin-left:8px;background:none;border:1px solid #6a2bd9;color:#d9cdef;border-radius:3px;cursor:pointer}
+#toe-gate{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#160b26;color:#d9cdef;font:16px/1.5 Arial,sans-serif;text-align:center;padding:24px}
 #toe-gate b{color:#fff;font-size:24px;font-weight:400}#toe-gate span{max-width:340px}
 #toe-gate a{background:linear-gradient(90deg,#8d4dff,#6a2bd9);color:#fff;text-decoration:none;padding:0 28px;line-height:48px;border-radius:2px;font-size:17px}</style>
 <div id="toe-gate"></div>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"theory-of-everything.pck":11138020,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"theory-of-everything.pck":11890252,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
