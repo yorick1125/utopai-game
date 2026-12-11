@@ -119,11 +119,11 @@
   <div class="games" id="games"></div>
 
   <div class="chart" style="margin-top:10px">
-    <div class="head"><b>Players per day</b><span class="legend" id="playersLegend"></span></div>
+    <div class="head"><b>Sessions per day</b><span class="legend" id="playersLegend"></span></div>
     <div id="playersChart"></div>
     <details><summary>Show as table</summary><div id="playersTable"></div></details>
   </div>
-  <p class="note">Players = game sessions on a device (anonymous counter, no accounts). One person on two devices counts twice; "new" = first day on that device.</p>
+  <p class="note">Players = devices that opened the game for the first time, each counted once (since Dec 10, 2026). Sessions = every time it was opened. Your own devices are not counted on this site once you log in here. A person on two devices, or who clears their browser, counts twice.</p>
 
   <h2>Darwin's Garden: retention &amp; funnel</h2>
   <div class="tiles" id="dgTiles"></div>
@@ -175,6 +175,7 @@ async function load(){
     if (r.status === 401){ cfg = {}; localStorage.removeItem(LS); lock('Wrong password.'); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     document.body.classList.remove('locked');
+    localStorage.setItem('utopai_me', '1');   // logged in here = Yorick's own device: source.js never counts it
     data = await r.json();
     $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString() + (data.revenue_error ? ' · sales: ' + data.revenue_error : '');
   } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; }
@@ -244,15 +245,15 @@ function render(){
   const pl = D.players || [];
   $('#games').innerHTML = GAMES.map(g => {
     const rows = pl.filter(r => r.game === g.id);
-    const now = sumIn(rows, P.from, P.to, r => r.sessions), prev = sumIn(rows, P.pFrom, P.pTo, r => r.sessions);
+    const now = sumIn(rows, P.from, P.to, r => r.sessions), prev = sumIn(rows, P.pFrom, P.pTo, r => r.new_players);
     const nw = sumIn(rows, P.from, P.to, r => r.new_players);
     const series = dl.map(d => rows.filter(r => r.day === d).reduce((a, r) => a + r.sessions, 0));
     const rNow = sumIn(rev, P.from, P.to, r => r.cents), rPrev = sumIn(rev, P.pFrom, P.pTo, r => r.cents);
     const sold = rev.filter(r => r.day >= P.from && r.day <= P.to).length;
     const second = g.paid ? tile('Revenue', usd(rNow), delta(rNow, rPrev) + `<br><span class="d">${fmt(sold)} sales</span>`)
-      : tile('New players', fmt(nw), `<span class="d">${now ? (nw / now * 100).toFixed(0) : 0}% of sessions</span>`);
+      : tile('Sessions', fmt(now), '<span class="d">times opened</span>');
     return `<div class="game"><h3><span class="sw" style="background:${g.color}"></span>${esc(g.name)}<small>${g.ch}</small></h3>
-      <div class="two">${tile('Players', fmt(now), delta(now, prev) + (g.paid ? `<br><span class="d">${fmt(nw)} new</span>` : ''))}
+      <div class="two">${tile('Players', fmt(nw), delta(nw, prev) + (g.paid ? `<br><span class="d">${fmt(now)} sessions</span>` : ''))}
       ${second}</div>
       ${spark(series, g.hex)}</div>`;
   }).join('');

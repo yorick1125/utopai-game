@@ -2,6 +2,14 @@
 // the player's own device, and a per-day count on our own server. Used by index.html and by the games in play/.
 //   Put ?ref=tiktok on any link (or utm_source=tiktok). Without one: the in-app browser or the referring site tells us.
 (function () {
+  // Yorick's own devices (marked by logging in to admin.html) are never counted: every call to the counter is dropped.
+  let mine = false; try { mine = localStorage.getItem('utopai_me') === '1'; } catch (_) {}
+  if (mine) {
+    const isTrack = u => String(u && u.url || u).includes('/functions/v1/track');
+    const f = window.fetch.bind(window), sb = navigator.sendBeacon.bind(navigator);
+    window.fetch = (u, o) => isTrack(u) ? Promise.resolve(new Response('ok')) : f(u, o);
+    navigator.sendBeacon = (u, d) => isTrack(u) ? true : sb(u, d);
+  }
   const KNOWN = ['tiktok', 'instagram', 'youtube', 'linkedin', 'itch', 'friend', 'other', 'direct'];
   const ALIAS = { tt: 'tiktok', ig: 'instagram', insta: 'instagram', yt: 'youtube', li: 'linkedin', share: 'friend', 'itch.io': 'itch' };
   const ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/track';
