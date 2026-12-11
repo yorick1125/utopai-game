@@ -362,7 +362,7 @@
 // Anonymous site counters (no cookies, no ids, no IP stored): one "visit" per browser session + which button got clicked.
 // OFF until SITE_ENDPOINT is set to https://<ref>.supabase.co/functions/v1/track (see godot/server/analytics/README.md).
 const SITE_ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/track';
-const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.hash || location.protocol === 'file:';
+const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.protocol === 'file:';
 function siteTrack(e, target){
   if (TRACK_OFF) return;
   const body = JSON.stringify({ g: 'site', e, ed: target || 'page', v: '1', p: 'web', d: 0 });
@@ -393,6 +393,7 @@ function openCheckout(url){
 }
 document.getElementById('buyToe').addEventListener('click', ev => {
   ev.preventDefault();
+  siteTrack('click', 'theory-of-everything');   // its href is #chapters, so the click listener below can't see it
   if (TOE_CHECKOUT) { openCheckout(TOE_CHECKOUT); return; }
   const m = document.getElementById('buyMsg'); m.hidden = false;
   m.textContent = 'Checkout opens soon - secure payment by Stripe, then play right away in your browser.';

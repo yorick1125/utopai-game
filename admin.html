@@ -123,15 +123,15 @@
     <div id="playersChart"></div>
     <details><summary>Show as table</summary><div id="playersTable"></div></details>
   </div>
-  <p class="note">Players = devices that opened the game for the first time, each counted once (since Dec 10, 2026). Sessions = every time it was opened. Your own devices are not counted on this site once you log in here. A person on two devices, or who clears their browser, counts twice.</p>
+  <p class="note">Players = devices that opened the game for the first time, each counted once (since Dec 10, 2026). Sessions = every time it was opened. Days are Montreal days. Your own devices are not counted on this site once you log in here. A person on two devices, or who clears their browser, counts twice.</p>
 
   <h2>Darwin's Garden: retention &amp; funnel</h2>
   <div class="tiles" id="dgTiles"></div>
   <div class="chart" style="margin-top:10px"><div class="head"><b>Where players stop</b></div><div id="dropChart" style="max-width:560px;margin:0 auto"></div></div>
-  <p class="note">D1 / D7 / D30 = players who came back 1, 7 or 30 days after their first day, out of new players in this window (an estimate from anonymous counts; meaningful from ~100 new players). Funnel = sessions that reached each step. "Free ToE left" = the first-50-free offer counter.</p>
+  <p class="note">Everything here follows the 7 / 30 / 90 day buttons, except D1 / D7 / D30 (all time) = of the players who first played long enough ago, how many came back exactly 1, 7 or 30 days later (wait for ~100 players before trusting it). Where players stop = players who reached each step, each device counted once. A later step can be higher than an earlier one when people skip. Counted since Dec 10, 2026. "Free ToE left" = the first-50-free offer counter.</p>
 
   <h2>Theory of Everything sales</h2>
-  <p class="note">Read live from Stripe: every paid purchase through the Theory of Everything checkout. Chase and Darwin's Garden are free, so they have no revenue. Gross, before Stripe fees.</p>
+  <p class="note">Read live from Stripe: every paid purchase through the Theory of Everything checkout. Chase and Darwin's Garden are free, so they have no revenue. Before Stripe fees and refunds. Days are Montreal days.</p>
   <div class="tiles" id="revTiles"></div>
   <div class="chart" style="margin-top:10px">
     <div class="head"><b>Sales revenue per month (USD)</b></div>
@@ -163,7 +163,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const iso = d => d.toISOString().slice(0, 10);
-const dayList = n => { const out = []; const t = new Date(); t.setUTCHours(0,0,0,0); for (let i = n - 1; i >= 0; i--) out.push(iso(new Date(t - i * 864e5))); return out; };
+// every day here is a Montreal calendar day (the server counts in Montreal days too)
+const today = () => new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) + 'T00:00:00Z');
+const dayList = n => { const out = []; const t = today(); for (let i = n - 1; i >= 0; i--) out.push(iso(new Date(t - i * 864e5))); return out; };
 
 // ---------- data ----------
 async function load(){
@@ -171,20 +173,21 @@ async function load(){
   if (!cfg.pw && !cfg.token){ lock(''); return; }
   $('#status').textContent = 'Loading...';
   try {
-    const r = await fetch((cfg.url || STATS_URL) + '?days=400', { headers: cfg.pw ? { 'x-admin-password': encodeURIComponent(cfg.pw) } : { 'x-admin-token': cfg.token } });
+    const r = await fetch((cfg.url || STATS_URL) + '?days=800', { headers: cfg.pw ? { 'x-admin-password': encodeURIComponent(cfg.pw) } : { 'x-admin-token': cfg.token } });
     if (r.status === 401){ cfg = {}; localStorage.removeItem(LS); lock('Wrong password.'); return; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     document.body.classList.remove('locked');
     localStorage.setItem('utopai_me', '1');   // logged in here = Yorick's own device: source.js never counts it
     data = await r.json();
     $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString() + (data.revenue_error ? ' · sales: ' + data.revenue_error : '');
-  } catch (e) { data = { players: [], site: [], revenue: [] }; $('#status').textContent = 'Error: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; }
+  } catch (e) { // never show made-up zeros: keep the last real numbers, and say so
+    $('#status').textContent = data ? 'NOT UPDATED - showing older numbers (' + e.message + ')' : 'Error: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; if (!data) return; }
   render();
 }
 // ---------- aggregation ----------
 function sumIn(rows, from, to, f){ return rows.filter(r => r.day >= from && r.day <= to).reduce((a, r) => a + f(r), 0); }
 function periods(){
-  const t = new Date(); t.setUTCHours(0,0,0,0);
+  const t = today();
   const to = iso(t), from = iso(new Date(t - (days - 1) * 864e5));
   const pTo = iso(new Date(t - days * 864e5)), pFrom = iso(new Date(t - (2 * days - 1) * 864e5));
   return { from, to, pFrom, pTo };
@@ -201,22 +204,32 @@ function render(){
   const rev = D.revenue || [];
 
   // goal: this calendar month
-  const m = iso(new Date()).slice(0, 7);
+  const m = iso(today()).slice(0, 7);
   const monthC = rev.filter(r => r.day.startsWith(m)).reduce((a, r) => a + r.cents, 0);
   const pct = Math.min(100, monthC / (MONTHLY_GOAL * 100) * 100);
   $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Theory of Everything revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
     <div class="v">${usd(monthC)} <span style="font-size:14px;color:var(--text2)">${pct.toFixed(1)}%</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>`;
 
   // Darwin's Garden: retention + funnel (+ the first-50-free counter)
-  const ev = (D.events || {})['darwins-garden'] || {}, rt = (D.retention || {})['darwins-garden'] || { new_players: 0, d1: 0, d7: 0, d30: 0 };
+  const dg = (D.steps || []).filter(r => r.game === 'darwins-garden'), ev = {};
+  dg.forEach(r => { if (r.day >= P.from && r.day <= P.to) ev[r.event] = (ev[r.event] || 0) + r.n; });
+  // "first" comes from the player counts, so this always equals the Players tile
+  const firstOn = {}; (D.players || []).forEach(r => { if (r.game === 'darwins-garden') firstOn[r.day] = (firstOn[r.day] || 0) + r.new_players; });
+  ev.first = sumIn(Object.entries(firstOn).map(([day, n]) => ({ day, n })), P.from, P.to, r => r.n);
+  const shift = (d, k) => iso(new Date(new Date(d + 'T00:00:00Z').getTime() - k * 864e5));
+  // came back on day k: only players whose day k is over, so nobody counts as "didn't return" too early
+  const back = k => { let of = 0, came = 0; const last = shift(P.to, k + 1);
+    for (const d in firstOn) if (d <= last) of += firstOn[d];
+    dg.forEach(r => { const d0 = shift(r.day, k); if (r.event === 'back' && r.since_day === k && d0 <= last && firstOn[d0]) came += r.n; });
+    return of ? pc(came, of) + ' <span style="font-size:13px">' + fmt(came) + ' of ' + fmt(of) + '</span>' : '<span style="font-size:13px">too early</span>'; };
   const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '-';
-  $('#dgTiles').innerHTML = [['New players', fmt(rt.new_players)], ['D1 return', pc(rt.d1, rt.new_players)], ['D7 return', pc(rt.d7, rt.new_players)], ['D30 return', pc(rt.d30, rt.new_players)],
+  $('#dgTiles').innerHTML = [['New players', fmt(ev.first || 0)], ['D1 return', back(1)], ['D7 return', back(7)], ['D30 return', back(30)],
     ['Sessions 5+ min', fmt(ev.session5 || 0)], ['15+ min', fmt(ev.session15 || 0)], ['30+ min', fmt(ev.session30 || 0)],
     ['Reached the end', fmt(ev.end_screen || 0)], ['Saw the ToE paywall', fmt(ev.paywall || 0)], ['Tapped Buy', fmt(ev.toe_click || 0) + ' <span style="font-size:13px">' + pc(ev.toe_click || 0, ev.paywall || 0) + '</span>'],
-    ['Free ToE claims', fmt(ev.toe_claim || 0)], ['Free ToE left', D.toe_free_left == null ? '-' : fmt(D.toe_free_left)], ['Shares', fmt(ev.share || 0)], ['Visits from shares', fmt((D.site || []).filter(r => r.event === 'visit' && r.target === 'share').reduce((t, r) => t + r.n, 0))], ['Golden crops', fmt(ev.golden || 0)]]
+    ...(D.toe_free_left == null ? [] : [['Free ToE claims', fmt(ev.toe_claim || 0)], ['Free ToE left', fmt(D.toe_free_left)]]), ['Shares', fmt(ev.share || 0)], ['Visits from shares', fmt((D.site || []).filter(r => r.event === 'visit' && r.target === 'share' && r.day >= P.from && r.day <= P.to).reduce((t, r) => t + r.n, 0))], ['Golden crops', fmt(ev.golden || 0)]]
     .map(([k, v]) => tile(k, v)).join('');
   // where players stop: each step as a share of the sessions that loaded the game
-  hbars('#dropChart', [['Loaded', 'loaded'], ['Pressed Start', 'start'], ['Hunt starts', 'chase_start'], ['Hunt ends', 'chase_end'], ['Farm: seeds', 'at_seeds'], ['Fills the gourd', 'at_fill'], ['Makes the hoe', 'at_hoe'], ['Plants', 'at_plant'], ['First harvest', 'first_harvest'], ['Half the needs', 'half'], ['Egg hunt', 'at_eggs'], ['All needs', 'full'], ['End screen', 'end_screen'], ['ToE paywall', 'paywall'], ['Tapped Buy', 'toe_click']].map(([k, e]) => ({ label: k, v: ev[e] || 0 })));
+  hbars('#dropChart', [['Opened the game', 'first'], ['Pressed Start', 'start'], ['Hunt starts', 'chase_start'], ['Hunt ends', 'chase_end'], ['Farm: seeds', 'at_seeds'], ['Fills the gourd', 'at_fill'], ['Makes the hoe', 'at_hoe'], ['Plants', 'at_plant'], ['First harvest', 'first_harvest'], ['50% progress', 'half'], ['Egg hunt', 'at_eggs'], ['All needs', 'full'], ['End screen', 'end_screen'], ['ToE paywall', 'paywall'], ['Tapped Buy', 'toe_click']].map(([k, e]) => ({ label: k, v: ev[e] || 0, note: ev.first ? ' (' + Math.round(100 * (ev[e] || 0) / ev.first) + '%)' : '' })));
 
   // website
   const site = D.site || [];
@@ -269,8 +282,8 @@ function render(){
   const all = rev.reduce((a, r) => a + r.cents, 0);
   $('#revTiles').innerHTML = tile('Sales (' + days + ' days)', fmt(rev.filter(r => r.day >= P.from && r.day <= P.to).length), '')
     + tile('Revenue (' + days + ' days)', usd(sumIn(rev, P.from, P.to, r => r.cents)), delta(sumIn(rev, P.from, P.to, r => r.cents), sumIn(rev, P.pFrom, P.pTo, r => r.cents)))
-    + tile('Revenue (last 400 days)', usd(all), `<span class="d">${fmt(rev.length)} sales</span>`);
-  const months = []; const t = new Date(); for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - i, 1)); months.push(iso(d).slice(0, 7)); }
+    + tile('Revenue (last 2 years)', usd(all), `<span class="d">${fmt(rev.length)} sales</span>`);
+  const months = []; const t = today(); for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - i, 1)); months.push(iso(d).slice(0, 7)); }
   groupedBars('#revChart', months, [{ name: 'Theory of Everything', hex: '#a07af0', vals: months.map(mm => rev.filter(r => r.day.startsWith(mm)).reduce((a, r) => a + r.cents, 0) / 100) }]);
 }
 function tile(k, v, d){ return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d || ''}</div>`; }
@@ -319,7 +332,7 @@ function hbars(sel, rows){
   rows.forEach((r, i) => { const y = i * rowH + 6, w = r.v / max * (W - L - 90);
     g += `<text x="${L - 12}" y="${y + 17}" fill="var(--text)" font-size="13" text-anchor="end">${esc(r.label)}</text>
       <path d="M${L},${y + 4} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} z" fill="#a970ff" opacity="${r.v ? 1 : 0}"/>
-      <text x="${L + w + 8}" y="${y + 17}" fill="var(--text2)" font-size="13">${fmt(r.v)}</text>
+      <text x="${L + w + 8}" y="${y + 17}" fill="var(--text2)" font-size="13">${fmt(r.v)}${r.note || ''}</text>
       <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
   el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const r = rows[+rc.dataset.i], b = el.getBoundingClientRect();
@@ -353,17 +366,18 @@ function spark(vals, hex){
 // ---------- demo numbers (clearly labelled on screen) ----------
 function demoData(){
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const dl = dayList(400), players = [], site = [], revenue = [], sources = [];
+  const dl = dayList(800), players = [], site = [], revenue = [], sources = [], steps = [];
   dl.forEach((d, i) => {
-    const grow = 0.3 + i / 400;
+    const grow = 0.3 + i / 800;
     [['chase', 40], ['darwins-garden', 22], ['theory-of-everything', 6]].forEach(([g, base]) => {
       const s = Math.round(base * grow * (0.7 + rnd() * 0.6)); players.push({ day: d, game: g, sessions: s, new_players: Math.round(s * 0.6) }); });
+    { const s = players.find(p => p.day === d && p.game === 'darwins-garden'); ['start','chase_start','chase_end','at_seeds','at_fill','at_hoe','at_plant','first_harvest','half','at_eggs','full','end_screen','paywall','toe_click'].forEach((e, j) => steps.push({ day: d, game: 'darwins-garden', event: e, since_day: 0, n: Math.round(s.new_players * Math.pow(0.87, j + 1)) })); [[1, .3], [7, .12], [30, .05]].forEach(([k, p]) => steps.push({ day: d, game: 'darwins-garden', event: 'back', since_day: k, n: Math.round(s.new_players * p) })); }
     site.push({ day: d, event: 'visit', target: 'page', n: Math.round(60 * grow * (0.7 + rnd() * 0.6)) });
     Object.keys(SITE_LABELS).forEach((k, j) => site.push({ day: d, event: 'click', target: k, n: Math.round([9, 12, 6, 3, 2, 4][j] * grow * rnd()) }));
     ['tiktok', 'instagram', 'youtube', 'direct'].forEach((s, j) => { [['site', 'visit'], ['chase', 'source'], ['darwins-garden', 'source']].forEach(([g, e]) => sources.push({ day: d, game: g, event: e, source: s, n: Math.round([8, 3, 2, 4][j] * grow * rnd()) })); });
     for (let n = Math.round(1.2 * grow * rnd() * 2); n > 0; n--) revenue.push({ day: d, cents: 99, currency: 'usd' });
   });
-  return { players, site, sources, revenue };
+  return { players, site, sources, revenue, steps };
 }
 
 // ---------- wiring ----------
