@@ -6,390 +6,74 @@
 <meta name="robots" content="noindex, nofollow">
 <title>UtopAi - Admin</title>
 <style>
-  :root{
-    --bg:#160b26; --surface:#1f1236; --panel:#2a1846; --line:#3f2a66; --grid:#ffffff14;
-    --accent:#a970ff; --accent2:#c9a8ff; --text:#e6dcf7; --text2:#b4a5d1; --dim:#8a7aaa;
-    --c-chase:#d9822b; --c-dg:#2fa37a; --c-toe:#a07af0;
-  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Arial,Helvetica,sans-serif}
-  a{color:var(--accent2)}
-  header{background:#120822;border-bottom:1px solid #000}
-  header .in{max-width:1100px;margin:0 auto;height:64px;display:flex;align-items:center;gap:14px;padding:0 12px}
-  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:#fff;text-decoration:none}
-  .gem{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e3d2ff,#a970ff 45%,#4b1f8f)}
-  .pill{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);border:1px solid var(--line);padding:2px 8px;border-radius:2px}
-  .status{margin-left:auto;font-size:12px;color:var(--text2)}
-  main{max-width:1100px;margin:0 auto;padding:18px 12px 60px}
-  .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-  .bar button,.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:6px 12px;font-size:13px;cursor:pointer;border-radius:2px}
-  .bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .bar .sp{flex:1}
-  .demo{background:#d9822b22;border:1px solid #d9822b;color:#ffd7a8;padding:8px 12px;margin-bottom:16px;font-size:13px}
-  h2{font-size:13px;color:#fff;text-transform:uppercase;letter-spacing:2px;font-weight:400;margin:26px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--line)}
-  .note{font-size:12px;color:var(--dim);margin:6px 0 0}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-  .tile{background:var(--surface);border:1px solid var(--line);padding:12px 14px}
-  .tile .k{font-size:12px;color:var(--text2)}
-  .tile .v{font-size:28px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
-  .tile .d{font-size:12px;color:var(--text2)}
-  .up::before{content:"\25B2 "} .down::before{content:"\25BC "}
-  .goal{height:8px;background:#ffffff12;border-radius:4px;margin-top:8px;overflow:hidden}
-  .goal i{display:block;height:100%;background:var(--accent);border-radius:4px}
-  .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
-  .game{background:var(--surface);border:1px solid var(--line);padding:12px 14px}
-  .game h3{margin:0 0 8px;font-size:16px;color:#fff;font-weight:400;display:flex;align-items:center;gap:8px}
-  .game h3 .sw{width:10px;height:10px;border-radius:2px}
-  .game h3 small{margin-left:auto;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
-  .game .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .game .two .tile{background:#ffffff06}
-  .game svg{display:block;width:100%;height:46px;margin-top:8px}
-  .chart{background:var(--surface);border:1px solid var(--line);padding:12px 14px;position:relative}
-  .chart .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
-  .chart .head b{color:#fff;font-weight:400;font-size:14px}
-  .legend{display:flex;gap:14px;font-size:12px;color:var(--text2)}
-  .legend span{display:flex;align-items:center;gap:6px} .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
-  .chart svg{display:block;width:100%;height:auto;overflow:visible}
-  .tip{position:absolute;pointer-events:none;background:#0d0618;border:1px solid var(--line);padding:6px 9px;font-size:12px;color:var(--text);display:none;white-space:nowrap;z-index:5}
-  .tip b{color:#fff;font-weight:400} .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-  th{color:var(--text2);font-weight:400;text-align:left;border-bottom:1px solid var(--line);padding:5px 6px}
-  td{padding:5px 6px;border-bottom:1px solid #ffffff0a}
-  td.n,th.n{text-align:right}
-  details{margin-top:8px;font-size:12px;color:var(--text2)} summary{cursor:pointer}
-  input,select{background:#120a20;color:var(--text);border:1px solid var(--line);padding:6px 8px;font-size:13px;border-radius:2px}
-  .x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px} .x:hover{color:#fff}
-  dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);padding:18px;max-width:520px}
-  dialog::backdrop{background:#000a}
-  dialog label{display:block;font-size:12px;color:var(--text2);margin:10px 0 3px} dialog input{width:100%}
-  .empty{color:var(--dim);font-size:13px;padding:18px;text-align:center}
-  @media (max-width:760px){ .grid2{grid-template-columns:1fr} }
+  body{margin:0;background:#160b26;color:#e6dcf7;font:15px/1.5 Arial,Helvetica,sans-serif}
+  header{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto;padding:16px 16px 0}
+  header b{font-size:20px;color:#fff}
+  header .st{margin-left:auto;font-size:12px;color:#8a7aaa}
+  header button{background:#2a1846;color:#e6dcf7;border:1px solid #3f2a66;padding:6px 12px;cursor:pointer}
+  main{max-width:1000px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:#1f1236;border:1px solid #3f2a66;padding:22px 24px}
+  .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b4a5d1}
+  .v{font-size:56px;font-weight:700;color:#fff;line-height:1.1;margin-top:6px}
+  .s{font-size:12px;color:#8a7aaa;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:18px}
+  td{padding:8px 0;border-bottom:1px solid #3f2a66} td.n{text-align:right;font-weight:700;color:#fff}
+  @media (max-width:640px){ main{grid-template-columns:1fr} .v{font-size:44px} }
+  body.locked header,body.locked main{display:none}
+  #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  body:not(.locked) #gate{display:none}
+  #gate form{background:#1f1236;border:1px solid #3f2a66;padding:28px 30px;width:320px;text-align:center}
+  #gate input{width:100%;padding:10px;background:#2a1846;border:1px solid #3f2a66;color:#e6dcf7;font-size:15px;text-align:center}
+  #gate button{margin-top:12px;width:100%;padding:10px;background:#a970ff;border:0;color:#fff;font-weight:700;cursor:pointer}
+  #gate .err{color:#ff7a8a;min-height:18px;margin-top:10px;font-size:13px}
 </style>
 </head>
 <body class="locked">
-<style>
-  body.locked > :not(#gate){display:none !important}
-  #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#160b26;z-index:99}
-  body:not(.locked) #gate{display:none}
-  #gate form{background:#1f1236;border:1px solid #3f2a66;padding:28px 30px;width:320px;text-align:center}
-  #gate h2{margin:0 0 6px;color:#fff;font-size:20px}#gate p{margin:0 0 16px;color:#b4a5d1;font-size:13px}
-  #gate input{width:100%;padding:10px;background:#2a1846;border:1px solid #3f2a66;color:#e6dcf7;font-size:15px;text-align:center}
-  #gate button{margin-top:12px;width:100%;padding:10px;background:#a970ff;border:0;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-  #gate .err{color:#ff7a8a;min-height:18px;margin-top:10px;font-size:13px}
-</style>
 <div id="gate"><form>
-  <h2>UtopAi Admin</h2><p>Log in once on this device - it stays logged in.</p>
+  <b style="font-size:20px;color:#fff">UtopAi Admin</b><p style="color:#b4a5d1;font-size:13px">Log in once on this device.</p>
   <input id="gateUser" type="text" value="admin" autocomplete="username" hidden><input id="gatePw" type="password" placeholder="Password" autocomplete="current-password" autofocus>
   <button type="submit">Log in</button><div class="err" id="gateErr"></div>
 </form></div>
-<!-- the login is handled in the main script: the password is checked by the server (admin-stats), never stored as a hash in this page -->
-<header><div class="in">
-  <a class="brand" href="index.html"><span class="gem"></span>UtopAi</a><span class="pill">Admin</span>
-  <span class="status" id="status">Not connected</span>
-</div></header>
-
+<header><b>UtopAi Admin</b><span class="st" id="status"></span><button id="refresh">Refresh</button><button id="logout">Log out</button></header>
 <main>
-  <div id="demoNote" class="demo" hidden><b>DEMO DATA</b> - made-up numbers so you can see the layout. Nothing here is real. Remove <code>?demo</code> from the address to see your real stats.</div>
-
-  <div class="bar">
-    <button data-days="7">7 days</button><button data-days="30" class="on">30 days</button><button data-days="90">90 days</button><button data-days="365">1 year</button>
-    <span class="sp"></span>
-    <button id="refresh">Refresh</button><button id="settingsBtn">Log out</button>
-  </div>
-
-  <h2>Goal</h2>
-  <div class="tiles" id="goal"></div>
-
-  <h2>Website</h2>
-  <div class="tiles" id="siteTiles"></div>
-  <div class="grid2" style="margin-top:10px">
-    <div class="chart"><div class="head"><b>Visits per day</b></div><div id="visitsChart"></div></div>
-    <div class="chart"><div class="head"><b>Clicks by button</b></div><div id="clicksChart"></div></div>
-  </div>
-
-  <h2>Where players come from</h2>
-  <div class="grid2">
-    <div class="chart"><div class="head"><b>Plays by source</b></div><div id="srcTable"></div></div>
-    <div class="chart"><div class="head"><b>Links to post</b></div><div id="srcLinks"></div></div>
-  </div>
-  <p class="note">Source = the ?ref= tag on your link, or else the app / site the player came from. "Says" = answers to the optional "How did you find us?" question. Direct = typed, or the app hid where it came from. Counts website plays only, not itch.</p>
-
-  <h2>Games</h2>
-  <div class="games" id="games"></div>
-
-  <div class="chart" style="margin-top:10px">
-    <div class="head"><b>Sessions per day</b><span class="legend" id="playersLegend"></span></div>
-    <div id="playersChart"></div>
-    <details><summary>Show as table</summary><div id="playersTable"></div></details>
-  </div>
-  <p class="note">Players = devices that opened the game for the first time, each counted once (since Dec 10, 2026). Sessions = every time it was opened. Days are Montreal days. Your own devices are not counted on this site once you log in here. A person on two devices, or who clears their browser, counts twice.</p>
-
-  <h2>Darwin's Garden: retention &amp; funnel</h2>
-  <div class="tiles" id="dgTiles"></div>
-  <div class="chart" style="margin-top:10px"><div class="head"><b>Where players stop</b></div><div id="dropChart" style="max-width:560px;margin:0 auto"></div></div>
-  <p class="note">Everything here follows the 7 / 30 / 90 day buttons, except D1 / D7 / D30 (all time) = of the players who first played long enough ago, how many came back exactly 1, 7 or 30 days later (wait for ~100 players before trusting it). Where players stop = players who reached each step, each device counted once. A later step can be higher than an earlier one when people skip. Counted since Dec 10, 2026. "Free ToE left" = the first-50-free offer counter.</p>
-
-  <h2>Theory of Everything sales</h2>
-  <p class="note">Read live from Stripe: every paid purchase through the Theory of Everything checkout. Chase and Darwin's Garden are free, so they have no revenue. Before Stripe fees and refunds. Days are Montreal days.</p>
-  <div class="tiles" id="revTiles"></div>
-  <div class="chart" style="margin-top:10px">
-    <div class="head"><b>Sales revenue per month (USD)</b></div>
-    <div id="revChart"></div>
-  </div>
+  <div class="card"><div class="k">Players</div><div class="v" id="players">-</div>
+    <div class="s">Devices that opened any of the games, each counted once, all time.</div></div>
+  <div class="card"><div class="k">Total revenue</div><div class="v" id="revenue">-</div>
+    <div class="s" id="revNote">Paid Theory of Everything purchases (Stripe), minus refunds, before Stripe fees, all time.</div></div>
+  <div class="card"><div class="k">Players per game</div><table id="perGame"></table>
+    <div class="s">A device that plays two games counts once in each game.</div></div>
 </main>
-
-
-
-<div class="tip" id="tip"></div>
-
 <script>
-const GAMES = [
-  { id: 'chase',                name: 'Chase',                ch: 'Chapter 0 · free',  color: 'var(--c-chase)', hex: '#d9822b' },
-  { id: 'darwins-garden',       name: "Darwin's Garden",      ch: 'Chapter 1 · free',  color: 'var(--c-dg)',    hex: '#2fa37a' },
-  { id: 'theory-of-everything', name: 'Theory of Everything', ch: 'Chapter 2 · $0.99', color: 'var(--c-toe)',   hex: '#a07af0', paid: true },
-];
-const SITE_LABELS = { trailer: 'Trailer (sound on)', chase: 'Play Chase', 'darwins-garden': "Play Darwin's Garden",
-  'theory-of-everything': 'Buy Theory of Everything', developer: 'Developer page', devlog: 'Devlog (TikTok)' };
-const MONTHLY_GOAL = 5000; // USD - the $5k/month target
-const DEMO = new URLSearchParams(location.search).has('demo');
-const LS = 'utopai_admin';
+// Numbers come from the admin-stats function (godot/server/analytics/functions/admin-stats). It checks the password.
 const STATS_URL = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/admin-stats';
-let cfg = JSON.parse(localStorage.getItem(LS) || '{}');
-let days = 30, data = null;
-
+const GAMES = [['chase', 'Chase'], ['darwins-garden', "Darwin's Garden"], ['theory-of-everything', 'Theory of Everything']];
+const LS = 'utopai_admin';
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Math.round(n).toLocaleString('en-US');
-const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const iso = d => d.toISOString().slice(0, 10);
-// every day here is a Montreal calendar day (the server counts in Montreal days too)
-const today = () => new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) + 'T00:00:00Z');
-const dayList = n => { const out = []; const t = today(); for (let i = n - 1; i >= 0; i--) out.push(iso(new Date(t - i * 864e5))); return out; };
-
-// ---------- data ----------
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+let cfg = JSON.parse(localStorage.getItem(LS) || '{}');
 async function load(){
-  if (DEMO){ data = demoData(); $('#demoNote').hidden = false; $('#status').textContent = 'Demo mode'; render(); return; }
-  if (!cfg.pw && !cfg.token){ lock(''); return; }
+  if (!cfg.pw && !cfg.token) return lock('');
   $('#status').textContent = 'Loading...';
   try {
-    const r = await fetch((cfg.url || STATS_URL) + '?days=800', { headers: cfg.pw ? { 'x-admin-password': encodeURIComponent(cfg.pw) } : { 'x-admin-token': cfg.token } });
-    if (r.status === 401){ cfg = {}; localStorage.removeItem(LS); lock('Wrong password.'); return; }
+    const r = await fetch(STATS_URL, { headers: cfg.pw ? { 'x-admin-password': encodeURIComponent(cfg.pw) } : { 'x-admin-token': cfg.token } });
+    if (r.status === 401){ cfg = {}; localStorage.removeItem(LS); return lock('Wrong password.'); }
     if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
     document.body.classList.remove('locked');
-    localStorage.setItem('utopai_me', '1');   // logged in here = Yorick's own device: source.js never counts it
-    data = await r.json();
-    $('#status').textContent = 'Connected - updated ' + new Date().toLocaleTimeString() + (data.revenue_error ? ' · sales: ' + data.revenue_error : '');
-  } catch (e) { // never show made-up zeros: keep the last real numbers, and say so
-    $('#status').textContent = data ? 'NOT UPDATED - showing older numbers (' + e.message + ')' : 'Error: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; if (!data) return; }
-  render();
+    localStorage.setItem('utopai_me', '1');   // this browser is Yorick's: the site's games never count it (source.js)
+    $('#players').textContent = fmt(d.players);
+    $('#revenue').textContent = '$' + (d.revenue_cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $('#revNote').textContent = (d.revenue_error ? 'Warning: ' + d.revenue_error + '. ' : '') + fmt(d.sales) + ' paid Theory of Everything purchases (Stripe), minus refunds, before Stripe fees, USD, all time.';
+    $('#perGame').innerHTML = GAMES.map(([id, name]) => `<tr><td>${name}</td><td class="n">${fmt(d.players_by_game[id])}</td></tr>`).join('');
+    $('#status').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch (e) { $('#status').textContent = 'NOT UPDATED: ' + e.message; $('#gateErr').textContent = 'Could not reach the stats server (' + e.message + ')'; }
 }
-// ---------- aggregation ----------
-function sumIn(rows, from, to, f){ return rows.filter(r => r.day >= from && r.day <= to).reduce((a, r) => a + f(r), 0); }
-function periods(){
-  const t = today();
-  const to = iso(t), from = iso(new Date(t - (days - 1) * 864e5));
-  const pTo = iso(new Date(t - days * 864e5)), pFrom = iso(new Date(t - (2 * days - 1) * 864e5));
-  return { from, to, pFrom, pTo };
-}
-function delta(now, prev){
-  if (!prev) return now ? '<span class="d">new this period</span>' : '<span class="d">-</span>';
-  const p = (now - prev) / prev * 100;
-  return `<span class="d ${p >= 0 ? 'up' : 'down'}">${Math.abs(p).toFixed(0)}% vs previous ${days} days</span>`;
-}
-
-// ---------- render ----------
-function render(){
-  const P = periods(), D = data;
-  const rev = D.revenue || [];
-
-  // goal: this calendar month
-  const m = iso(today()).slice(0, 7);
-  const monthC = rev.filter(r => r.day.startsWith(m)).reduce((a, r) => a + r.cents, 0);
-  const pct = Math.min(100, monthC / (MONTHLY_GOAL * 100) * 100);
-  $('#goal').innerHTML = `<div class="tile" style="grid-column:1/-1"><div class="k">Theory of Everything revenue this month (${m}) toward $${fmt(MONTHLY_GOAL)}/month</div>
-    <div class="v">${usd(monthC)} <span style="font-size:14px;color:var(--text2)">${pct.toFixed(1)}%</span></div><div class="goal"><i style="width:${pct}%"></i></div></div>`;
-
-  // Darwin's Garden: retention + funnel (+ the first-50-free counter)
-  const dg = (D.steps || []).filter(r => r.game === 'darwins-garden'), ev = {};
-  dg.forEach(r => { if (r.day >= P.from && r.day <= P.to) ev[r.event] = (ev[r.event] || 0) + r.n; });
-  // "first" comes from the player counts, so this always equals the Players tile
-  const firstOn = {}; (D.players || []).forEach(r => { if (r.game === 'darwins-garden') firstOn[r.day] = (firstOn[r.day] || 0) + r.new_players; });
-  ev.first = sumIn(Object.entries(firstOn).map(([day, n]) => ({ day, n })), P.from, P.to, r => r.n);
-  const shift = (d, k) => iso(new Date(new Date(d + 'T00:00:00Z').getTime() - k * 864e5));
-  // came back on day k: only players whose day k is over, so nobody counts as "didn't return" too early
-  const back = k => { let of = 0, came = 0; const last = shift(P.to, k + 1);
-    for (const d in firstOn) if (d <= last) of += firstOn[d];
-    dg.forEach(r => { const d0 = shift(r.day, k); if (r.event === 'back' && r.since_day === k && d0 <= last && firstOn[d0]) came += r.n; });
-    return of ? pc(came, of) + ' <span style="font-size:13px">' + fmt(came) + ' of ' + fmt(of) + '</span>' : '<span style="font-size:13px">too early</span>'; };
-  const pc = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '-';
-  $('#dgTiles').innerHTML = [['New players', fmt(ev.first || 0)], ['D1 return', back(1)], ['D7 return', back(7)], ['D30 return', back(30)],
-    ['Sessions 5+ min', fmt(ev.session5 || 0)], ['15+ min', fmt(ev.session15 || 0)], ['30+ min', fmt(ev.session30 || 0)],
-    ['Reached the end', fmt(ev.end_screen || 0)], ['Saw the ToE paywall', fmt(ev.paywall || 0)], ['Tapped Buy', fmt(ev.toe_click || 0) + ' <span style="font-size:13px">' + pc(ev.toe_click || 0, ev.paywall || 0) + '</span>'],
-    ...(D.toe_free_left == null ? [] : [['Free ToE claims', fmt(ev.toe_claim || 0)], ['Free ToE left', fmt(D.toe_free_left)]]), ['Shares', fmt(ev.share || 0)], ['Visits from shares', fmt((D.site || []).filter(r => r.event === 'visit' && r.target === 'share' && r.day >= P.from && r.day <= P.to).reduce((t, r) => t + r.n, 0))], ['Golden crops', fmt(ev.golden || 0)]]
-    .map(([k, v]) => tile(k, v)).join('');
-  // where players stop: each step as a share of the sessions that loaded the game
-  hbars('#dropChart', [['Opened the game', 'first'], ['Pressed Start', 'start'], ['Hunt starts', 'chase_start'], ['Hunt ends', 'chase_end'], ['Farm: seeds', 'at_seeds'], ['Fills the gourd', 'at_fill'], ['Makes the hoe', 'at_hoe'], ['Plants', 'at_plant'], ['First harvest', 'first_harvest'], ['50% progress', 'half'], ['Egg hunt', 'at_eggs'], ['All needs', 'full'], ['End screen', 'end_screen'], ['ToE paywall', 'paywall'], ['Tapped Buy', 'toe_click']].map(([k, e]) => ({ label: k, v: ev[e] || 0, note: ev.first ? ' (' + Math.round(100 * (ev[e] || 0) / ev.first) + '%)' : '' })));
-
-  // website
-  const site = D.site || [];
-  const visits = sumIn(site.filter(r => r.event === 'visit'), P.from, P.to, r => r.n);
-  const pVisits = sumIn(site.filter(r => r.event === 'visit'), P.pFrom, P.pTo, r => r.n);
-  const clicks = site.filter(r => r.event === 'click' && r.day >= P.from && r.day <= P.to);
-  const playClicks = clicks.filter(r => ['chase','darwins-garden','theory-of-everything'].includes(r.target)).reduce((a, r) => a + r.n, 0);
-  const allClicks = clicks.reduce((a, r) => a + r.n, 0);
-  $('#siteTiles').innerHTML = tile('Visits', fmt(visits), delta(visits, pVisits)) + tile('Clicks', fmt(allClicks), '<span class="d">all tracked buttons</span>')
-    + tile('Play / buy clicks', fmt(playClicks), `<span class="d">${visits ? (playClicks / visits * 100).toFixed(1) : '0'}% of visits</span>`);
-  const dl = dayList(days);
-  const vByDay = Object.fromEntries(dl.map(d => [d, 0])); site.forEach(r => { if (r.event === 'visit' && r.day in vByDay) vByDay[r.day] += r.n; });
-  lineChart('#visitsChart', dl, [{ name: 'Visits', hex: '#a970ff', vals: dl.map(d => vByDay[d]) }], 230, false, 520);
-  const byT = {}; clicks.forEach(r => byT[r.target] = (byT[r.target] || 0) + r.n);
-  hbars('#clicksChart', Object.keys(SITE_LABELS).map(k => ({ label: SITE_LABELS[k], v: byT[k] || 0 })));
-
-  // where players come from
-  const SRC = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn', itch: 'itch.io', friend: 'A friend / shared garden', other: 'Other', direct: 'Direct' };
-  const inP = (D.sources || []).filter(r => r.day >= P.from && r.day <= P.to);
-  const cnt = (s, g, e) => fmt(inP.filter(r => r.source === s && r.game === g && r.event === e).reduce((a, r) => a + r.n, 0));
-  $('#srcTable').innerHTML = `<table><tr><th>Source</th><th class="n">Visits</th><th class="n">Chase</th><th class="n">Darwin's Garden</th><th class="n">ToE</th><th class="n">Says</th></tr>` +
-    Object.keys(SRC).map(s => `<tr><td>${SRC[s]}</td><td class="n">${cnt(s, 'site', 'visit')}</td><td class="n">${cnt(s, 'chase', 'source')}</td><td class="n">${cnt(s, 'darwins-garden', 'source')}</td><td class="n">${cnt(s, 'theory-of-everything', 'source')}</td><td class="n">${cnt(s, 'site', 'found')}</td></tr>`).join('') + '</table>';
-  $('#srcLinks').innerHTML = '<table>' + ['tiktok', 'instagram', 'youtube', 'linkedin', 'other'].map(s => `<tr><td>${SRC[s]}</td><td><input readonly onclick="this.select()" style="width:100%" value="https://yorick1125.github.io/utopai-game/?ref=${s}"></td></tr>`).join('') + '</table>';
-
-  // games
-  const pl = D.players || [];
-  $('#games').innerHTML = GAMES.map(g => {
-    const rows = pl.filter(r => r.game === g.id);
-    const now = sumIn(rows, P.from, P.to, r => r.sessions), prev = sumIn(rows, P.pFrom, P.pTo, r => r.new_players);
-    const nw = sumIn(rows, P.from, P.to, r => r.new_players);
-    const series = dl.map(d => rows.filter(r => r.day === d).reduce((a, r) => a + r.sessions, 0));
-    const rNow = sumIn(rev, P.from, P.to, r => r.cents), rPrev = sumIn(rev, P.pFrom, P.pTo, r => r.cents);
-    const sold = rev.filter(r => r.day >= P.from && r.day <= P.to).length;
-    const second = g.paid ? tile('Revenue', usd(rNow), delta(rNow, rPrev) + `<br><span class="d">${fmt(sold)} sales</span>`)
-      : tile('Sessions', fmt(now), '<span class="d">times opened</span>');
-    return `<div class="game"><h3><span class="sw" style="background:${g.color}"></span>${esc(g.name)}<small>${g.ch}</small></h3>
-      <div class="two">${tile('Players', fmt(nw), delta(nw, prev) + (g.paid ? `<br><span class="d">${fmt(now)} sessions</span>` : ''))}
-      ${second}</div>
-      ${spark(series, g.hex)}</div>`;
-  }).join('');
-
-  // players per day
-  const sets = GAMES.map(g => ({ name: g.name, hex: g.hex, vals: dl.map(d => pl.filter(r => r.game === g.id && r.day === d).reduce((a, r) => a + r.sessions, 0)) }));
-  $('#playersLegend').innerHTML = GAMES.map(g => `<span><i style="background:${g.hex}"></i>${esc(g.name)}</span>`).join('');
-  lineChart('#playersChart', dl, sets, 260, true);
-  $('#playersTable').innerHTML = `<table><tr><th>Day</th>${GAMES.map(g => `<th class="n">${esc(g.name)}</th>`).join('')}</tr>` +
-    dl.slice().reverse().map((d, i) => `<tr><td>${d}</td>${sets.map(s => `<td class="n">${fmt(s.vals[dl.length - 1 - i])}</td>`).join('')}</tr>`).join('') + '</table>';
-
-  // ToE sales (Stripe): tiles + revenue per month, last 12 months
-  const all = rev.reduce((a, r) => a + r.cents, 0);
-  $('#revTiles').innerHTML = tile('Sales (' + days + ' days)', fmt(rev.filter(r => r.day >= P.from && r.day <= P.to).length), '')
-    + tile('Revenue (' + days + ' days)', usd(sumIn(rev, P.from, P.to, r => r.cents)), delta(sumIn(rev, P.from, P.to, r => r.cents), sumIn(rev, P.pFrom, P.pTo, r => r.cents)))
-    + tile('Revenue (last 2 years)', usd(all), `<span class="d">${fmt(rev.length)} sales</span>`);
-  const months = []; const t = today(); for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - i, 1)); months.push(iso(d).slice(0, 7)); }
-  groupedBars('#revChart', months, [{ name: 'Theory of Everything', hex: '#a07af0', vals: months.map(mm => rev.filter(r => r.day.startsWith(mm)).reduce((a, r) => a + r.cents, 0) / 100) }]);
-}
-function tile(k, v, d){ return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d || ''}</div>`; }
-
-// ---------- charts (hand-built SVG) ----------
-const tip = $('#tip');
-function showTip(el, html, x, y){ const box = el.getBoundingClientRect(); tip.innerHTML = html; tip.style.display = 'block';
-  const w = tip.offsetWidth; tip.style.left = Math.min(window.scrollX + box.left + x + 14, window.scrollX + innerWidth - w - 8) + 'px'; tip.style.top = (window.scrollY + box.top + y - 10) + 'px'; }
-function hideTip(){ tip.style.display = 'none'; }
-const ticks = max => { const m = max / Math.pow(10, Math.floor(Math.log10(max))); return m === 5 || m === 10 ? 5 : 4; };
-function niceMax(v){ if (v <= 4) return 4;   // small counts: whole-number axis 0..4 (was 1 -> ticks 0.25 rounded to 0,0,1,1,1)
-  const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
-const shortDay = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function lineChart(sel, xs, sets, H, labels, W = 1000){
-  const el = $(sel), L = 44, R = labels ? 130 : 16, T = 10, B = 26;
-  const max = niceMax(Math.max(0, ...sets.flatMap(s => s.vals)));
-  const X = i => L + (xs.length < 2 ? 0 : i / (xs.length - 1) * (W - L - R)), Y = v => T + (1 - v / max) * (H - T - B);
-  let g = '';
-  for (let k = 0, n = ticks(max); k <= n; k++){ const v = max * k / n; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${Y(v) + 4}" fill="var(--text2)" font-size="12" text-anchor="end">${fmt(v)}</text>`; }
-  const step = Math.max(1, Math.ceil(xs.length / (W < 700 ? 4 : 7)));
-  xs.forEach((d, i) => { if ((i % step === 0 && xs.length - 1 - i >= step*0.6) || i === xs.length - 1) g += `<text x="${X(i)}" y="${H - 6}" fill="var(--text2)" font-size="12" text-anchor="${i === xs.length - 1 ? 'end' : 'middle'}">${shortDay(d)}</text>`; });
-  sets.forEach(s => { g += `<polyline fill="none" stroke="${s.hex}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.vals.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>`; });
-  if (labels){ // direct labels at the line ends, nudged apart
-    const ends = sets.map(s => ({ s, y: Y(s.vals[s.vals.length - 1]) })).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
-    const over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(e => e.y -= over);   // keep labels above the date row
-    ends.forEach(e => { g += `<circle cx="${X(xs.length - 1)}" cy="${Y(e.s.vals[e.s.vals.length - 1])}" r="4" fill="${e.s.hex}" stroke="var(--surface)" stroke-width="2"/><text x="${W - R + 10}" y="${e.y + 4}" fill="var(--text)" font-size="12">${esc(e.s.name)}</text>`; });
-  }
-  g += `<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text2)" stroke-dasharray="3 3" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
-  const svg = el.querySelector('svg'), xh = svg.querySelector('.xh');
-  svg.onmousemove = ev => {
-    const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * W;
-    if (px < L || px > W - R) { xh.setAttribute('visibility', 'hidden'); hideTip(); return; }
-    const i = Math.round((px - L) / (W - L - R) * (xs.length - 1)), x = X(i);
-    xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
-    showTip(el, `<b>${shortDay(xs[i])}</b>` + sets.map(s => `<div><i style="background:${s.hex}"></i>${esc(s.name)}: <b>${fmt(s.vals[i])}</b></div>`).join(''), x / W * b.width, (ev.clientY - b.top));
-  };
-  svg.onmouseleave = () => { xh.setAttribute('visibility', 'hidden'); hideTip(); };
-}
-
-function hbars(sel, rows){
-  const el = $(sel), W = 520, rowH = 34, H = rows.length * rowH + 6, L = 190, max = niceMax(Math.max(1, ...rows.map(r => r.v)));
-  let g = '';
-  rows.forEach((r, i) => { const y = i * rowH + 6, w = r.v / max * (W - L - 90);
-    g += `<text x="${L - 12}" y="${y + 17}" fill="var(--text)" font-size="13" text-anchor="end">${esc(r.label)}</text>
-      <path d="M${L},${y + 4} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} z" fill="#a970ff" opacity="${r.v ? 1 : 0}"/>
-      <text x="${L + w + 8}" y="${y + 17}" fill="var(--text2)" font-size="13">${fmt(r.v)}${r.note || ''}</text>
-      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent" data-i="${i}"/>`; });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
-  el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const r = rows[+rc.dataset.i], b = el.getBoundingClientRect();
-    showTip(el, `<b>${esc(r.label)}</b><div>${fmt(r.v)}</div>`, ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
-}
-
-function groupedBars(sel, xs, sets){
-  const el = $(sel), W = 1000, H = 240, L = 54, R = 16, T = 10, B = 26;
-  const max = niceMax(Math.max(0, ...sets.flatMap(s => s.vals))), Y = v => T + (1 - v / max) * (H - T - B);
-  const gw = (W - L - R) / xs.length, bw = Math.min(18, (gw - 10) / sets.length - 2);
-  let g = '';
-  for (let k = 0, n = ticks(max); k <= n; k++){ const v = max * k / n; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${Y(v) + 4}" fill="var(--text2)" font-size="12" text-anchor="end">$${fmt(v)}</text>`; }
-  xs.forEach((m, i) => {
-    const x0 = L + i * gw + (gw - sets.length * (bw + 2)) / 2;
-    sets.forEach((s, j) => { const v = s.vals[i], h = Y(0) - Y(v), x = x0 + j * (bw + 2);
-      if (v > 0) g += `<path d="M${x},${Y(0)} v${-Math.max(0, h - 4)} a4,4 0 0 1 4,-4 h${bw - 8} a4,4 0 0 1 4,4 v${Math.max(0, h - 4)} z" fill="${s.hex}"/>`; });
-    g += `<text x="${L + i * gw + gw / 2}" y="${H - 6}" fill="var(--text2)" font-size="12" text-anchor="middle">${new Date(m + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</text>
-      <rect x="${L + i * gw}" y="${T}" width="${gw}" height="${H - T - B}" fill="transparent" data-i="${i}"/>`;
-  });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
-  el.querySelectorAll('rect[data-i]').forEach(rc => { rc.onmousemove = ev => { const i = +rc.dataset.i, b = el.getBoundingClientRect();
-    showTip(el, `<b>${xs[i]}</b>` + sets.map(s => `<div><i style="background:${s.hex}"></i>${esc(s.name)}: <b>$${s.vals[i].toFixed(2)}</b></div>`).join(''), ev.clientX - b.left, ev.clientY - b.top); }; rc.onmouseleave = hideTip; });
-}
-
-function spark(vals, hex){
-  const W = 300, H = 46, max = Math.max(1, ...vals);
-  const pts = vals.map((v, i) => `${(vals.length < 2 ? 0 : i / (vals.length - 1)) * W},${H - 3 - v / max * (H - 6)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="${hex}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
-}
-
-// ---------- demo numbers (clearly labelled on screen) ----------
-function demoData(){
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const dl = dayList(800), players = [], site = [], revenue = [], sources = [], steps = [];
-  dl.forEach((d, i) => {
-    const grow = 0.3 + i / 800;
-    [['chase', 40], ['darwins-garden', 22], ['theory-of-everything', 6]].forEach(([g, base]) => {
-      const s = Math.round(base * grow * (0.7 + rnd() * 0.6)); players.push({ day: d, game: g, sessions: s, new_players: Math.round(s * 0.6) }); });
-    { const s = players.find(p => p.day === d && p.game === 'darwins-garden'); ['start','chase_start','chase_end','at_seeds','at_fill','at_hoe','at_plant','first_harvest','half','at_eggs','full','end_screen','paywall','toe_click'].forEach((e, j) => steps.push({ day: d, game: 'darwins-garden', event: e, since_day: 0, n: Math.round(s.new_players * Math.pow(0.87, j + 1)) })); [[1, .3], [7, .12], [30, .05]].forEach(([k, p]) => steps.push({ day: d, game: 'darwins-garden', event: 'back', since_day: k, n: Math.round(s.new_players * p) })); }
-    site.push({ day: d, event: 'visit', target: 'page', n: Math.round(60 * grow * (0.7 + rnd() * 0.6)) });
-    Object.keys(SITE_LABELS).forEach((k, j) => site.push({ day: d, event: 'click', target: k, n: Math.round([9, 12, 6, 3, 2, 4][j] * grow * rnd()) }));
-    ['tiktok', 'instagram', 'youtube', 'direct'].forEach((s, j) => { [['site', 'visit'], ['chase', 'source'], ['darwins-garden', 'source']].forEach(([g, e]) => sources.push({ day: d, game: g, event: e, source: s, n: Math.round([8, 3, 2, 4][j] * grow * rnd()) })); });
-    for (let n = Math.round(1.2 * grow * rnd() * 2); n > 0; n--) revenue.push({ day: d, cents: 99, currency: 'usd' });
-  });
-  return { players, site, sources, revenue, steps };
-}
-
-// ---------- wiring ----------
-document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b)); days = +b.dataset.days; render(); });
-$('#refresh').onclick = load;
-// ---------- login (one admin password, checked by the server; remembered on this device) ----------
 function lock(msg){ document.body.classList.add('locked'); $('#gateErr').textContent = msg || ''; $('#gatePw').value = ''; $('#gatePw').focus(); }
 $('#gate form').addEventListener('submit', e => { e.preventDefault(); const pw = $('#gatePw').value; if (!pw) return;
   cfg = { pw }; localStorage.setItem(LS, JSON.stringify(cfg)); $('#gateErr').textContent = 'Checking...'; load(); });
-$('#settingsBtn').onclick = () => { cfg = {}; localStorage.removeItem(LS); lock(''); };
-if (DEMO) document.body.classList.remove('locked');
+$('#refresh').onclick = load;
+$('#logout').onclick = () => { cfg = {}; localStorage.removeItem(LS); lock(''); };
 load();
 </script>
 </body>
