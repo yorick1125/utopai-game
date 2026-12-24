@@ -2,192 +2,116 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UtopAi</title>
-<meta name="description" content="UtopAi - an original pixel-art game series. One million years ago. Three teenagers. One way home. Chapters 0, 1 and 2 out now.">
+<meta name="description" content="Start with nothing. Become someone. A pixel-art adventure a million years in the past. Free in your browser, on your phone.">
+<meta name="theme-color" content="#0f1a33">
+<link rel="canonical" href="https://yorick1125.github.io/utopai-game/">
 <meta property="og:title" content="UtopAi">
-<meta property="og:description" content="One million years ago. Three teenagers. One way home.">
-<meta property="og:image" content="media/header.jpg">
+<meta property="og:description" content="Start with nothing. Become someone. Free in your browser.">
+<meta property="og:image" content="https://yorick1125.github.io/utopai-game/media/header.jpg">
+<link rel="preload" href="media/v2/PixelifySans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="media/v2/j1.webp" as="image">
+<link rel="preload" href="media/v2/chase.webp" as="image">
 <style>
-  :root{
-    --bg:#160b26; --bg2:#1f1236; --panel:#2a1846; --panel2:#331d57; --line:#3f2a66;
-    --accent:#a970ff; --accent2:#c9a8ff; --text:#d9cdef; --dim:#9a88bd; --white:#fff;
-    --green:#a4d007; --greenbg:#4c6b22;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-  body{-webkit-tap-highlight-color:transparent;overflow-x:hidden}
-  img,video{max-width:100%}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Motiva Sans",Arial,Helvetica,sans-serif}
-  a{color:var(--accent2);text-decoration:none} a:hover{color:#fff}
+@font-face{font-family:Pixelify;src:url(media/v2/PixelifySans.ttf);font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--earth:#1a152a;--mist:#afffde;--gold:#ffd45e;--cream:#fff6dc;--soft:#c9c6e4;
+--px:Pixelify,ui-monospace,Menlo,Consolas,monospace;--tx:ui-rounded,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--earth);color:var(--cream);font:17px/1.55 var(--tx);overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:600;line-height:1.04;text-wrap:balance;font-variant-ligatures:none}
+h2{font-size:clamp(34px,6vw,60px)}
+p{text-wrap:pretty}a{color:inherit}img,video,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mist);outline-offset:3px}
+.band{position:relative;padding:clamp(64px,10vw,120px) max(20px,5vw)}
+.in{max-width:1120px;margin:auto}.mid{text-align:center}.lead{color:var(--soft);font-size:19px;max-width:34em;margin:16px auto 0}
 
-  /* ---------- global header ---------- */
-  .gh{background:#120822;border-bottom:1px solid #000}
-  .gh .in{max-width:1000px;margin:0 auto;height:104px;display:flex;align-items:center;gap:40px;padding:0 8px}
-  .brand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:700;letter-spacing:1px;color:#fff}
-  .brand .africa{width:38px;height:40px;flex:none;filter:drop-shadow(0 0 6px #0008)}
-  .brand .gem{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e3d2ff,#a970ff 45%,#4b1f8f);box-shadow:0 0 18px #a970ff88}
-  .gh nav{display:flex;gap:26px;flex:1}
-  .gh nav a{color:#dcd0f0;font-size:15px;letter-spacing:.5px;text-transform:uppercase;padding:44px 0 40px;border-bottom:3px solid transparent}
-  .gh nav a.on{color:#fff;border-bottom-color:var(--accent)}
-  .sol{display:flex;align-items:center;gap:8px;color:#dcd0f0;font-size:12px;opacity:.9}
-  .sol svg{height:26px;width:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:12px 30px 15px;border:0;background:var(--gold);color:#3b1d14;font:600 26px/1.05 var(--px);text-align:center;text-decoration:none;
+box-shadow:inset 0 4px #fff0b0,inset 0 -6px #e0953a,0 0 0 4px #3b1d14,0 10px 0 4px rgba(10,6,25,.45);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(5px);box-shadow:inset 0 4px #fff0b0,inset 0 -3px #e0953a,0 0 0 4px #3b1d14}
+.btn.alt{background:#7de4d0;color:#0a2f36;box-shadow:inset 0 4px #d6fff4,inset 0 -6px #38a69d,0 0 0 4px #0a2f36,0 10px 0 4px rgba(10,6,25,.45)}
 
-  /* ---------- store sub-nav ---------- */
-  .sub{max-width:940px;margin:18px auto 0;background:linear-gradient(90deg,#4b2a85 0%,#38206a 60%,#2a1846 100%);box-shadow:0 0 6px #000;display:flex;align-items:center;height:36px;padding:0 6px}
-  .sub a{color:#e6dcf7;padding:0 14px;font-size:13px;line-height:36px}
-  .sub a:hover{background:#ffffff18;color:#fff}
-  .sub .search{margin-left:auto;background:#1a0f2e;border:1px solid #000;border-radius:3px;color:#9a88bd;height:28px;width:210px;padding:0 10px;font-size:13px;line-height:26px}
+/* 1. the first screen is a game */
+#hero{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1100px;overflow:hidden;background:linear-gradient(#24738b,#afffde 60%,#116461);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#game{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 16px 0;pointer-events:none}
+.top>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:9px;font:600 24px/1 var(--px);text-decoration:none;text-shadow:0 2px #0b1028}
+.brand svg{width:28px;height:30px}.sol{display:grid;place-items:center;width:44px;height:44px}.sol svg{width:24px}
+#snd{width:44px;height:44px;border:0;background:none;padding:10px}.tools{display:flex;align-items:center}
+.say{position:absolute;z-index:2;left:0;right:0;top:max(9.5svh,66px);text-align:center;padding:0 18px;pointer-events:none;text-shadow:0 3px #0c1a33,0 0 26px rgba(8,18,44,.65)}
+.say h1{font-size:clamp(43px,12.2vw,92px);line-height:.96}.say p{display:inline-block;margin-top:14px;padding:6px 14px 7px;background:#0f1630c9;font-size:clamp(16px,2vw,21px);font-weight:600;text-shadow:none}
+.go{position:absolute;z-index:3;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+.go a{pointer-events:auto;width:min(320px,82vw);min-height:70px;font-size:31px}.go p{margin-top:22px;font-size:15px;font-weight:600;text-shadow:0 2px #1a152a}
+#hint{position:absolute;z-index:2;left:50%;top:46%;transform:translateX(-50%);white-space:nowrap;font:600 23px/1 var(--px);background:#0f1630e0;padding:12px 18px 14px;box-shadow:0 0 0 3px #7de4d0;pointer-events:none;transition:opacity .3s}
+#hint.off{opacity:0}
 
-  .wrap{max-width:940px;margin:0 auto;padding:0}
-  .crumbs{font-size:12px;color:var(--dim);margin:22px 0 4px}
-  .crumbs a{color:var(--dim)} .crumbs a:hover{color:#fff}
-  h1.title{font-size:26px;color:#fff;font-weight:400;margin:0 0 12px;letter-spacing:.5px}
+/* 2. the three */
+#crew{background:linear-gradient(#1a152a,#12132b);overflow:hidden}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:54px}
+.kid i{display:block;width:150px;height:150px;margin:0 auto;background-size:800% 100%;filter:drop-shadow(0 8px 0 #0a081c)}
+.kid h3{margin-top:14px;font-size:30px}.kid p{color:var(--soft);margin:8px auto 0;max-width:17em}
 
-  /* ---------- top block: media + capsule ---------- */
-  .top{background:linear-gradient(180deg,#00000055,#00000020);display:flex;gap:14px;padding:16px}
-  .media{width:600px;flex:none}
-  .stage{width:600px;height:338px;background:#000;position:relative;display:flex;align-items:center;justify-content:center}
-  .stage video,.stage img{max-width:100%;max-height:100%;display:block}
-  .stage img{height:338px;object-fit:contain}
-  .strip{display:flex;gap:4px;margin-top:6px;overflow-x:auto;padding-bottom:8px;scrollbar-color:var(--accent) #1a0f2e}
-  .strip button{flex:none;width:116px;height:65px;border:2px solid transparent;padding:0;background:#000;cursor:pointer;position:relative}
-  .strip button.on{border-color:#fff}
-  .strip img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;opacity:.85}
-  .strip button.on img,.strip button:hover img{opacity:1}
-  .strip .play::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-40%,-50%);border:12px solid transparent;border-left:20px solid #fff;filter:drop-shadow(0 0 4px #000)}
+/* 3. what you do */
+#play{background:#0f3f48}#play:before{content:"";position:absolute;inset:0 0 auto;height:260px;background:url(media/v2/j2.webp) top center/auto 520px repeat-x;image-rendering:pixelated;opacity:.8}
+#play .in{position:relative}.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:56px}
+.way{display:flex;flex-direction:column}.way video{width:100%;aspect-ratio:4/5;object-fit:cover;background:#0b2b33;box-shadow:0 0 0 5px #0a2430,0 0 0 9px #2d8c80,0 18px 0 5px rgba(4,20,28,.5)}
+.way h3{margin-top:34px;font-size:38px}.way p{margin:10px 0 24px;color:#cfeee4;flex:1}.way b{display:block;color:var(--gold);font-weight:600;margin-top:8px}.way .btn{width:100%;font-size:24px;padding-inline:12px}
 
-  .side{flex:1;min-width:0}
-  .side .cap{width:100%;display:block;border:0}
-  .desc{font-size:13px;color:#cbbbe6;margin:10px 0 12px;line-height:1.45}
-  .row{display:flex;font-size:11px;line-height:1.9;text-transform:uppercase}
-  .row .k{width:110px;color:var(--dim)} .row .v{color:#dcd0f0}
-  .row .v b{color:var(--accent2);font-weight:400;text-transform:none;font-size:12px}
-  .tags{margin-top:10px;font-size:11px;color:var(--dim)}
-  .tags div{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-  .tags span{background:#a970ff2a;color:var(--accent2);padding:0 7px;border-radius:2px;line-height:19px;font-size:11px;text-transform:none}
+/* 4. the house */
+#rise{background:linear-gradient(#0f3f48,#2b1c4d 18%,#3a2150 70%,#24153c);padding-left:0;padding-right:0}
+#rise .txt{padding:0 20px}.house{position:relative;max-width:1080px;margin:40px auto 0;aspect-ratio:1080/660;background:#241b3c}
+.house img{position:absolute;inset:0;width:100%;height:100%}
+.sys{max-width:640px;margin:-18px auto 0;position:relative;width:calc(100% - 32px);padding:20px 22px 22px;background:#0b1738f5;box-shadow:0 0 0 2px #4fd8ff,0 0 34px #2a9dff66}
+.sysrow{display:flex;align-items:center;gap:18px;text-align:left}.rank{flex:none;width:76px;height:76px;display:grid;place-items:center;font:700 54px/1 var(--px);background:#061027;box-shadow:inset 0 0 0 3px currentColor}
+.rank.up{animation:up .5s}@keyframes up{0%{transform:scale(1.7);filter:brightness(2.4)}100%{transform:none}}
+.who{font:600 25px/1.1 var(--px)}#skill{color:#a9dcff;margin-top:5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:52px;background:none;margin:12px 0 0;touch-action:pan-y;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:14px;background:linear-gradient(90deg,var(--gold) var(--v,0%),#21345f var(--v,0%))}
+input[type=range]::-moz-range-track{height:14px;background:linear-gradient(90deg,var(--gold) var(--v,0%),#21345f var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:44px;margin-top:-15px;border:0;border-radius:0;background:var(--gold);box-shadow:inset 0 4px #fff0b0,inset 0 -5px #e0953a,inset 0 0 0 3px #3b1d14}
+input[type=range]::-moz-range-thumb{width:34px;height:44px;border:0;border-radius:0;background:var(--gold);box-shadow:inset 0 4px #fff0b0,inset 0 -5px #e0953a,inset 0 0 0 3px #3b1d14}
+.ends{display:flex;justify-content:space-between;color:#a9bbe6;font-size:15px}
+.buy{margin-top:56px;padding:0 20px}.buy p{margin:26px auto 0;color:var(--soft);font-size:16px;max-width:32em}
 
-  /* ---------- purchase area ---------- */
-  .cols{display:flex;gap:16px;margin-top:22px}
-  .left{flex:1;min-width:0}
-  .right{width:308px;flex:none}
-  .notice{background:linear-gradient(90deg,#a970ff33,#a970ff08);border-left:3px solid var(--accent);padding:12px 14px;font-size:13px;color:#e6dcf7;margin-bottom:18px}
-  .buy{position:relative;background:linear-gradient(-60deg,#3a2163 5%,#2a1846 95%);padding:16px 16px 34px;margin-bottom:28px}
-  .buy h2{font-size:21px;color:#fff;font-weight:400;margin:0 0 4px}
-  .buy .chap{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
-  .buy p{margin:6px 0 0;font-size:13px;color:#cbbbe6;max-width:430px}
-  .buy .desc3 p{margin:5px 0;max-width:600px;display:grid;grid-template-columns:90px 1fr;align-items:baseline}
-  .buy .desc3 b{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c9a8ff}
-  .buy .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;max-width:520px}
-  .buy .thumbs figure{margin:0}
-  .buy .thumbs img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 30%;border:1px solid #000}
-  .buy .thumbs figcaption{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b4a5d1;margin-top:4px;text-align:center}
-  .stores{display:flex;align-items:center;gap:8px;margin-top:12px}
-  .store{display:inline-flex;align-items:center;gap:6px;background:#00000055;border:1px solid #ffffff22;border-radius:6px;padding:5px 10px;color:#e6dcf7;font-size:12px;opacity:.75;cursor:default}
-  .store svg{width:18px;height:18px}
-  .stores .soon{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
-  .checkout-msg{margin-top:10px;font-size:13px;color:#ffd36b}
-  .action{position:absolute;right:16px;bottom:-16px;display:flex;background:#000;padding:2px;border-radius:2px}
-  .action .price{background:#1a0f2e;color:#dcd0f0;font-size:13px;padding:0 12px;line-height:32px}
-  .action .price.free{color:#c6f06a}
-  .action a.btn{background:linear-gradient(90deg,#8d4dff 5%,#6a2bd9 95%);color:#fff;font-size:15px;padding:0 15px;line-height:32px;border-radius:2px}
-  .action a.btn:hover{background:linear-gradient(90deg,#b07bff 5%,#8d4dff 95%)}
-  .action a.btn.green{background:linear-gradient(90deg,#75b022 5%,#588a1b 95%)} .action a.btn.green:hover{background:linear-gradient(90deg,#8ed629 5%,#6aa621 95%)}
+/* 5. no labels */
+#labels{background:#24153c;padding-bottom:0;overflow:hidden}
+.dusk{position:relative;margin:34px calc(50% - 50vw) 0;height:430px;background:linear-gradient(#24153c,#24153c00 40%),url(media/v2/dusk.webp) center bottom/cover;image-rendering:pixelated}
+.dusk:after{content:"";position:absolute;inset:auto 0 0;height:74px;background:url(media/v2/soil.webp) center top/auto 150px repeat-x;image-rendering:pixelated}
+.row{position:absolute;z-index:1;left:50%;bottom:60px;transform:translateX(-50%);display:flex;gap:clamp(0px,4vw,70px)}
+.row div{position:relative;width:126px}.row i{display:block;width:126px;height:126px;background-size:800% 100%}
+.tag{position:absolute;left:50%;top:78px;width:104px;margin-left:-52px;min-height:48px;border:0;padding:17px 0 6px;background:linear-gradient(#d4363c 12px,#fff3df 12px);color:#b3262d;font:700 20px/1 var(--px);box-shadow:0 0 0 3px #2a1f33,0 6px 0 3px #0005;transform:rotate(-4deg);animation:nudge 2.6s infinite}
+.tag.b{transform:rotate(4deg)}@keyframes nudge{0%,82%,100%{translate:0}86%{translate:-3px}90%{translate:3px}94%{translate:-2px}}
+.name{position:absolute;left:0;right:0;top:-34px;text-align:center;font:700 25px/1 var(--px);color:var(--gold);text-shadow:0 2px #3a1230,0 0 18px #ffb347;opacity:0;transform:translateY(14px);transition:.5s}
+.free .name{opacity:1;transform:none}.shard{position:absolute;width:26px;height:20px;background:#fff3df;box-shadow:0 0 0 2px #2a1f33;pointer-events:none}
 
-  /* locked (coming soon) chapters */
-  .buy.locked{background:repeating-linear-gradient(-45deg,#1c1230 0 12px,#20153a 12px 24px);filter:saturate(.35);border:1px dashed #4a3a6a}
-  .buy.locked h2{color:#9a88bd} .buy.locked p{color:#7d6d9c} .buy.locked .chap{color:#7d6d9c}
-  .buy.locked h2::before{content:"\1F512  ";font-size:17px}
-  .ph{width:56px;height:70px;border:1px solid #000;background:#120a20;display:flex;align-items:center;justify-content:center;color:#4a3a6a;font-size:22px;font-weight:700}
-  .ph::after{content:"?"}
-  .action .btn.off{background:#2a2238;color:#7d6d9c;font-size:14px;padding:0 15px;line-height:32px;border-radius:2px;cursor:not-allowed}
-  .ch.lk{opacity:.55} .ch.lk .n{color:#6b5a8c}
-  .bundle{background:linear-gradient(135deg,#5b2fa8,#2a1846);border:1px solid var(--accent)}
+/* 6. the end */
+#end{background:linear-gradient(#1a152a,#12132b)}#end .btn{margin-top:36px;width:min(340px,86vw);min-height:72px;font-size:31px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:84px;text-align:left}.facts dt{font:600 21px/1.2 var(--px);color:var(--gold)}.facts dd{margin:6px 0 0;color:var(--soft);font-size:16px}
+footer{padding:34px max(20px,5vw) 110px;background:#12132b;color:#aaa7c8;font-size:15px;text-align:center}footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-bottom:14px}
+footer nav a,#found button{display:inline-flex;align-items:center;min-height:44px}#found button{border:0;background:none;text-decoration:underline;padding:0 8px;color:var(--soft)}footer p{margin-top:8px}
 
-  h3.sec{font-size:14px;color:#fff;text-transform:uppercase;letter-spacing:2px;font-weight:400;margin:30px 0 8px;padding-bottom:4px;background:linear-gradient(90deg,var(--accent) 0%,transparent 100%) bottom/100% 1px no-repeat}
-  .about{font-size:14px;color:#cbbbe6;line-height:1.6}
-  .about h4{color:#fff;font-size:15px;margin:18px 0 4px;font-weight:400;letter-spacing:.5px}
-  .about img{width:100%;max-width:616px;display:block;margin:10px 0;border:1px solid #000}
-  .about ul{padding-left:20px;margin:6px 0}
-  .shots3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
-  .shots3 img{width:100%;aspect-ratio:9/11;object-fit:cover;object-position:top;border:1px solid #000;cursor:pointer}
-
-  .chapters{display:grid;gap:8px;margin:10px 0}
-  .ch{display:flex;gap:12px;background:#ffffff08;padding:10px;align-items:center}
-  .ch .n{font-size:34px;color:var(--accent);width:40px;text-align:center;font-weight:700}
-  .ch .t{flex:1} .ch .t b{color:#fff;font-weight:400;font-size:15px} .ch .t div{font-size:12px;color:var(--dim)}
-  .ch .s{font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:2px 8px;border-radius:2px}
-  .s.out{background:#4c6b2288;color:#c6f06a} .s.soon{background:#ffffff14;color:var(--dim)}
-
-  .sysreq{display:flex;gap:16px;font-size:12px;color:var(--dim)}
-  .sysreq div{flex:1} .sysreq b{color:#fff;font-weight:400;display:block;margin-bottom:4px;text-transform:uppercase;font-size:12px}
-  .sysreq li{list-style:none;margin:2px 0} .sysreq ul{padding:0;margin:0} .sysreq strong{color:#cbbbe6;font-weight:400}
-
-  .rbox{background:#00000033;padding:12px 14px;margin-bottom:14px;font-size:12px}
-  .rbox .h{color:#fff;font-size:13px;margin-bottom:8px}
-  .feat{display:flex;align-items:center;gap:10px;background:#ffffff0a;margin:2px 0;padding:6px 8px;color:var(--accent2);font-size:13px}
-  .feat i{width:22px;text-align:center;font-style:normal}
-  .lang{width:100%;border-collapse:collapse;font-size:12px}
-  .lang th{color:var(--dim);font-weight:400;text-align:center} .lang th:first-child,.lang td:first-child{text-align:left}
-  .lang td{padding:3px 0;color:#cbbbe6;text-align:center} .lang tr:nth-child(odd) td{background:#ffffff08}
-  .ok{color:#c6f06a}
-  .side-link{display:block;background:#a970ff1f;padding:7px 10px;margin:3px 0;color:var(--accent2);font-size:13px}
-  .side-link:hover{background:#a970ff44;color:#fff}
-
-  footer{margin-top:60px;background:#0d0618;padding:26px 0 50px;font-size:12px;color:var(--dim)}
-  footer .in{max-width:940px;margin:0 auto;display:flex;gap:30px;align-items:flex-start}
-  footer .brand{font-size:22px}
-  footer p{margin:2px 0}
-
-  @media (max-width:960px){
-    .gh{position:sticky;top:0;z-index:20;background:#120822f2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-    .gh .in{height:auto;flex-wrap:wrap;padding:10px 12px 0;gap:6px 12px;justify-content:space-between}
-    .brand{font-size:24px} .brand .africa{width:30px;height:32px}
-    .sol svg{height:22px}
-    .gh nav{order:3;flex:0 0 100%;gap:22px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .gh nav::-webkit-scrollbar{display:none}
-    .gh nav a{padding:10px 0 9px;font-size:13px;white-space:nowrap}
-    .crumbs{display:none} h1.title{margin-top:16px;font-size:22px}
-    .top{padding:10px}
-    .strip{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-    .strip button{scroll-snap-align:start;width:104px;height:58px}
-    .buy{padding:14px 14px 16px;margin-bottom:18px}
-    .buy .thumbs{max-width:none}
-    .action{position:static;margin-top:14px;display:flex}
-    .action .price{flex:1;display:flex;align-items:center;justify-content:center;line-height:46px;font-size:14px}
-    .action a.btn,.action .btn.off{flex:1.4;text-align:center;line-height:46px;font-size:16px}
-    .side-link{padding:12px 12px}
-    .sysreq{flex-direction:column;gap:10px}
-    .sub{display:none}
-    .wrap{padding:0 10px}
-    .top{flex-direction:column} .media,.stage{width:100%} .stage{height:auto;aspect-ratio:16/9} .stage img{height:100%}
-    .cols{flex-direction:column} .right{width:100%}
-    footer .in{flex-direction:column;padding:0 12px}
-  }
-  @media (max-width:520px){
-    .buy .desc3 p{display:block;margin:8px 0}
-    .buy .desc3 b{display:block;margin-bottom:1px}
-    .buy .thumbs{gap:6px}
-  }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-#found button{margin:0 0 0 6px;padding:4px 10px;background:#2a1846;border:1px solid #3f2a66;border-radius:3px;color:#d9cdef;font:inherit;cursor:pointer}#found button:hover{border-color:#a970ff}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0d0c2000,#0d0c20 42%);text-align:center;transform:translateY(120%);transition:transform .3s;pointer-events:none}
+#bar.on{transform:none}#bar a{pointer-events:auto;width:min(420px,100%);min-height:56px;font-size:24px}
+@media(min-width:860px){#bar{display:none}}
+@media(max-width:859px){.ways{grid-template-columns:1fr;gap:72px;max-width:440px;margin-inline:auto}.facts{grid-template-columns:1fr 1fr}
+.trio{gap:6px;margin-top:40px}.kid i{width:112px;height:112px}.kid h3{font-size:24px}.kid p{font-size:15px;line-height:1.4}.row div{width:116px}.row i{margin-left:-5px}.buy .btn{font-size:22px;padding-inline:18px}}
+@media(max-height:680px){.say{top:52px}.say h1{font-size:clamp(34px,6.2vh,42px)}.say p{margin-top:8px;font-size:15px;padding:4px 10px 5px}#hint{top:auto;bottom:132px;font-size:18px;padding:8px 14px 10px}.go a{min-height:58px;font-size:26px}.go p{margin-top:16px;font-size:14px}}
+@media(max-height:480px){#hero{min-height:320px}.say{top:44px}.say h1{font-size:30px}.say p{display:none}#hint{bottom:auto;top:92px}.go{bottom:12px}.go a{min-height:52px}.go p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="afClip"><path d="M12.1 2.2L16.0 2.9L19.0 1.5L21.0 1.2L26.0 1.1L28.2 0.8L29.0 1.2L28.5 2.3L29.1 2.8L28.1 3.7L28.0 4.4L29.5 4.9L31.0 5.1L33.2 5.7L33.7 6.6L36.0 7.2L37.6 7.5L38.1 6.8L38.0 6.0L39.5 5.1L41.0 5.4L43.0 6.2L45.0 6.6L47.0 7.1L49.0 6.4L50.3 6.7L50.6 8.1L51.0 9.8L52.0 11.4L53.5 14.0L54.9 16.0L55.3 19.0L56.5 20.0L57.5 22.5L59.2 24.0L61.2 25.6L61.2 26.5L63.0 27.5L65.0 26.9L67.0 26.7L69.2 26.2L69.0 27.6L68.8 29.0L67.5 31.5L66.0 33.5L64.0 36.0L61.5 38.5L59.5 39.7L58.0 41.3L57.2 42.7L57.3 44.8L57.5 46.0L57.9 48.0L58.5 49.5L58.5 52.0L57.5 54.3L55.0 55.5L53.5 57.0L53.3 60.0L53.6 62.0L51.0 63.8L50.9 65.0L50.3 66.8L49.0 67.9L48.0 69.3L46.0 70.9L44.0 71.8L41.5 72.0L38.0 72.8L36.4 72.2L36.3 71.0L35.8 69.5L34.5 66.6L33.2 65.0L32.5 61.0L31.5 59.0L30.0 56.0L29.8 54.0L30.3 51.5L31.7 49.0L31.0 47.0L30.3 44.0L30.0 43.0L28.5 41.0L27.3 39.0L27.5 37.0L27.8 34.8L26.7 33.5L25.0 33.6L23.6 33.8L22.5 31.7L20.0 31.7L17.5 32.4L16.0 33.2L14.0 32.8L10.5 33.6L8.5 32.6L6.5 31.1L4.8 29.5L3.3 27.4L2.5 26.5L1.3 25.6L1.2 24.2L0.5 23.3L1.5 22.0L1.7 19.0L1.1 16.5L2.5 14.0L3.5 12.0L5.0 10.2L8.0 8.5L8.2 7.0L9.5 4.7L11.2 3.8ZM67.3 50.0L68.4 53.5L67.8 55.0L66.5 58.5L65.2 62.8L63.2 63.5L61.7 61.5L61.3 59.5L62.4 57.0L62.0 55.0L64.3 53.7L66.0 51.6Z"/></clipPath><symbol id="africa" viewBox="0 0 70 74"><g clip-path="url(#afClip)"><rect width="70" height="25" fill="#e31b23"/><rect y="25" width="70" height="24" fill="#fcd116"/><rect y="49" width="70" height="25" fill="#00a651"/></g></symbol></defs></svg>
 
-<header class="gh">
-  <div class="in">
-    <a class="brand" href="#"><svg class="africa" aria-label="Africa"><use href="#africa"/></svg>UtopAi</a>
-    <nav>
-      <a class="on" href="#">Store</a>
-      <a href="#chapters">Chapters</a>
-      <a href="#about">About</a>
-      <a href="https://www.tiktok.com/@rocketdicer21">Community</a>
-    </nav>
-    <!-- Solana logomark (Solana Foundation trademark). Remove this <a> to take it off. -->
-    <a class="sol" href="https://solana.com" target="_blank" rel="noopener" title="Solana">
-      <svg viewBox="0 0 397.7 311.7" aria-label="Solana" role="img">
+<section id="hero" aria-label="Playable preview">
+  <canvas id="game" role="img" aria-label="Chase runs through a jungle after a goat. Tap or press space to jump."></canvas>
+  <div class="top">
+    <a class="brand" href="#hero"><svg aria-hidden="true"><use href="#africa"/></svg>UtopAi</a>
+    <div class="tools">
+      <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path id="wav" d="M16 8.5c1.8 2 1.8 5 0 7M19 5.5c3.5 4 3.5 9 0 13"/><path id="mut" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <a class="sol" href="https://solana.com" target="_blank" rel="noopener" title="Solana"><svg viewBox="0 0 397.7 311.7" aria-label="Solana" role="img">
         <defs>
           <linearGradient id="solA" gradientUnits="userSpaceOnUse" x1="360.88" y1="351.46" x2="141.21" y2="-69.29">
             <stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/>
@@ -196,253 +120,74 @@
         <path fill="url(#solA)" d="M64.6,237.9c2.4-2.4,5.7-3.8,9.2-3.8h317.4c5.8,0,8.7,7,4.6,11.1l-62.7,62.7c-2.4,2.4-5.7,3.8-9.2,3.8H6.5c-5.8,0-8.7-7-4.6-11.1L64.6,237.9z"/>
         <path fill="url(#solA)" d="M64.6,3.8C67.1,1.4,70.4,0,73.8,0h317.4c5.8,0,8.7,7,4.6,11.1l-62.7,62.7c-2.4,2.4-5.7,3.8-9.2,3.8H6.5c-5.8,0-8.7-7-4.6-11.1L64.6,3.8z"/>
         <path fill="url(#solA)" d="M333.1,120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8,0-8.7,7-4.6,11.1l62.7,62.7c2.4,2.4,5.7,3.8,9.2,3.8h317.4c5.8,0,8.7-7,4.6-11.1L333.1,120.1z"/>
-      </svg>
-    </a>
+      </svg></a>
+    </div>
   </div>
-</header>
+  <div class="say"><h1>Start with nothing. Become someone.</h1><p>You just fell a million years into the past.</p></div>
+  <div id="hint">Tap to jump</div>
+  <div class="go"><a class="btn" href="play/chase.html" id="cta">Play free</a><p>No download. Runs right here in your browser.</p></div>
+</section>
 
-<div class="sub">
-  <a href="#">Your Store</a><a href="#chapters">Chapters</a><a href="#about">About</a><a href="#sysreq">Requirements</a>
-  <span class="search">search</span>
-</div>
-
-<main class="wrap">
-  <div class="crumbs"><a href="#">All Games</a> &gt; <a href="#">Adventure Games</a> &gt; UtopAi</div>
-  <h1 class="title">UtopAi</h1>
-
-  <!-- ===== media + capsule ===== -->
-  <section class="top">
-    <div class="media">
-      <div class="stage" id="stage">
-        <video id="trailer" poster="media/poster.jpg" controls autoplay muted playsinline webkit-playsinline loop preload="metadata"><source src="media/trailer_mobile.mp4" type="video/mp4" media="(max-width: 960px)"><source src="media/trailer.mp4" type="video/mp4"></video>
-      </div>
-      <div class="strip" id="strip"></div>
-    </div>
-    <div class="side">
-      <img class="cap" src="media/header.jpg" alt="UtopAi">
-      <div class="desc">March 13th, 2020. A flight over East Africa falls through a wormhole - and lands one million years in the past. Three teenagers. No phones. No adults. Run, farm, build, and find out why you're here.</div>
-      <div class="row"><span class="k">All reviews:</span><span class="v"><b>No reviews yet</b></span></div>
-      <div class="row"><span class="k">Release date:</span><span class="v">2026</span></div>
-      <div class="row"><span class="k">Developer:</span><span class="v"><a href="https://yorick1125.itch.io">rocketdicer</a></span></div>
-      <div class="row"><span class="k">Publisher:</span><span class="v"><a href="https://yorick1125.itch.io">rocketdicer</a></span></div>
-      <div class="tags">Popular user-defined tags for this product:
-        <div><span>Story Rich</span><span>Pixel Graphics</span><span>Adventure</span><span>Runner</span><span>Farming Sim</span><span>Building</span><span>Educational</span><span>Singleplayer</span><span>Free to Play</span><span>Time Travel</span></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cols">
-    <div class="left">
-      <div class="notice">UtopAi is told in chapters. <b>Chapters 0 and 1 are free</b> and play right in your browser. Chapter 2 continues the story for $0.99.</div>
-
-      <a id="chapters"></a>
-      <div class="buy">
-        <div class="chap">Chapter 0</div>
-        <h2>Play Chase</h2>
-        <div class="desc3"><p><b>Story</b>On March 13th, 2020, Chase's plane goes down over East Africa and he wakes up a million years in the past.</p><p><b>Gameplay</b>Run, jump, swing on vines and smash through a rhythm runner that races from the Big Bang to the present day.</p><p><b>You learn</b>Where humans come from - 13.8 billion years of history, from the first stars to you.</p></div>
-        <div class="thumbs"><figure><img loading="lazy" decoding="async" src="media/chase_1_begin.jpg" alt="March 13th, 2020 - the flight over East Africa"><figcaption>Beginning</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/chase_2_middle.jpg" alt="Swinging through the jungle on the hunt"><figcaption>Middle</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/chase_3_end.jpg" alt="Arriving at Darwin's treehouse"><figcaption>End</figcaption></figure></div>
-        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="play/chase.html">Play Game</a></div>
-      </div>
-
-      <div class="buy">
-        <div class="chap">Chapter 1</div>
-        <h2>Play Darwin's Garden</h2>
-        <div class="desc3"><p><b>Story</b>Chase and Luna meet Darwin, a kid who knows how to rebuild civilisation but needs someone else to be his hands.</p><p><b>Gameplay</b>Make a hoe from a stick and a stone, plant real experiments and grow every crop it takes to cover all the nutrients a body needs, collecting a card for each one.</p><p><b>You learn</b>The scientific method and real nutrition: what each vitamin and mineral does and which food gives it to you.</p></div>
-        <div class="thumbs"><figure><img loading="lazy" decoding="async" src="media/dg_1_begin.jpg" alt="Planting the first experiment"><figcaption>Beginning</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/dg_2_middle.jpg" alt="A new crop card"><figcaption>Middle</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/dg_3_end.jpg" alt="No Labels - the finale"><figcaption>End</figcaption></figure></div>
-        <div class="action"><span class="price free">Free to Play</span><a class="btn green" href="play/darwins-garden.html">Play Game</a></div>
-      </div>
-
-      <div class="buy bundle" id="buy-toe">
-        <div class="chap">Chapter 2 - includes Chapters 0 and 1</div>
-        <h2>Buy Theory of Everything</h2>
-        <div class="desc3"><p><b>Story</b>The treehouse that kept them alive is falling apart, and Darwin has the plans but can't hold a hammer.</p><p><b>Gameplay</b>Work through 18 trades from easy to hard - floors, plumbing, wiring, a truck, a server room, a rocket - until you build a robot that builds houses.</p><p><b>You learn</b>The hands-on rules real tradespeople use, from tracing a leak back to its source to keeping an AI safe.</p></div>
-        <div class="thumbs"><figure><img loading="lazy" decoding="async" src="media/toe_1_begin.jpg" alt="An empty blueprint, 18 jobs to go"><figcaption>Beginning</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/toe_2_middle.jpg" alt="Wiring the solar panel"><figcaption>Middle</figcaption></figure><figure><img loading="lazy" decoding="async" src="media/toe_3_end.jpg" alt="Every job done - the homestead built"><figcaption>End</figcaption></figure></div>
-        <div class="action"><span class="price">$0.99 USD</span><a class="btn" id="buyToe" href="#chapters">Add to Cart</a></div>
-        <div class="stores" aria-label="Mobile versions coming soon"><span class="store" title="App Store - coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.6 2.2c.2 1.3-.4 2.6-1.2 3.4-.8.9-2 1.5-3.1 1.4-.2-1.2.4-2.5 1.2-3.3.8-.9 2.1-1.5 3.1-1.5zM12.1 7.7c1-.1 2.2-.8 3.5-.8 1.5 0 2.9.7 3.8 2-3.3 1.9-2.8 6.6.6 7.9-.5 1.4-1.1 2.6-2 3.8-.8 1.1-1.7 2.2-3 2.2s-1.6-.7-3.1-.7-1.9.7-3.1.7c-1.3 0-2.2-1.2-3-2.3C3.6 17.3 3 13.6 4.5 11c.9-1.6 2.4-2.6 4-2.6 1.4 0 2.6.9 3.6.9z"/></svg><span>iOS</span></span><span class="store" title="Google Play - coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 4.1l-1.3-2a.4.4 0 1 1 .7-.4l1.3 2.1A9.3 9.3 0 0 1 12 3c1.5 0 2.9.3 4.1.8l1.3-2.1a.4.4 0 1 1 .7.4l-1.3 2A8 8 0 0 1 20.5 11h-17a8 8 0 0 1 3.7-6.9zM8.3 7.9a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm7.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3.5 12.2h17v7.3a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Android</span></span><span class="soon">coming soon</span></div>
-        <div class="checkout-msg" id="buyMsg" hidden></div>
-      </div>
-
-      <div class="buy locked">
-        <div class="chap">Chapter 3 - Locked</div>
-        <h2>Ninja Wrld</h2>
-        <p>Climb a 100-floor tower. Stay unseen, hack the laptop, fight your way out.</p>
-        <div class="thumbs"><span class="ph"></span><span class="ph"></span><span class="ph"></span></div>
-        <div class="action"><span class="price">Coming Soon</span><span class="btn off">&#128274; Locked</span></div>
-      </div>
-
-      <div class="buy locked">
-        <div class="chap">Chapter 4 - Locked</div>
-        <h2>Solarpunk 2001</h2>
-        <p>Build Luna's city with other players. Solar power, a home of your own, a world run by its citizens.</p>
-        <div class="thumbs"><span class="ph"></span><span class="ph"></span><span class="ph"></span></div>
-        <div class="action"><span class="price">Coming Soon</span><span class="btn off">&#128274; Locked</span></div>
-      </div>
-
-      <div class="buy locked">
-        <div class="chap">Chapter 5 - Locked</div>
-        <h2>Jungle Games</h2>
-        <p>Master the five elements. Run the canopy, then fight to be the last one standing.</p>
-        <div class="thumbs"><span class="ph"></span><span class="ph"></span><span class="ph"></span></div>
-        <div class="action"><span class="price">Coming Soon</span><span class="btn off">&#128274; Locked</span></div>
-      </div>
-
-      <a id="about"></a>
-      <h3 class="sec">About This Game</h3>
-      <div class="about">
-        <p><b style="color:#fff;font-weight:400">One million years ago. Three teenagers. One way home.</b></p>
-        <p>Chase is eighteen, fresh out of high school in Montreal, with no idea what he wants. Then his plane falls out of 2020 and into Africa, a million years before history. He meets Luna, who wants to build a better world, and Darwin, who knows how. Together they have to rebuild civilisation from nothing.</p>
-
-        <div class="shots3"><img loading="lazy" decoding="async" src="media/02_plane.jpg" alt=""><img loading="lazy" decoding="async" src="media/06_sunset_walk.jpg" alt=""><img loading="lazy" decoding="async" src="media/07_telescope.jpg" alt=""></div>
-
-        <h4>THE CHAPTERS</h4>
-        <div class="chapters">
-          <div class="ch"><span class="n">0</span><span class="t"><b>Chase</b><div>Run. Survive. A hunt from the Big Bang to you.</div></span><span class="s out">Out now - Free</span></div>
-          <div class="ch"><span class="n">1</span><span class="t"><b>Darwin's Garden</b><div>Farm with science. Every crop is an experiment.</div></span><span class="s out">Out now - Free</span></div>
-          <div class="ch"><span class="n">2</span><span class="t"><b>Theory of Everything</b><div>Learn the trades. Build a home, then a robot.</div></span><span class="s out">Out now - $0.99</span></div>
-          <div class="ch lk"><span class="n">3</span><span class="t"><b>Ninja Wrld</b><div>&#128274; Finish Chapter 2 to learn more.</div></span><span class="s soon">Coming soon</span></div>
-          <div class="ch lk"><span class="n">4</span><span class="t"><b>Solarpunk 2001</b><div>&#128274; Finish Chapter 2 to learn more.</div></span><span class="s soon">Coming soon</span></div>
-          <div class="ch lk"><span class="n">5</span><span class="t"><b>Jungle Games</b><div>&#128274; Finish Chapter 2 to learn more.</div></span><span class="s soon">Coming soon</span></div>
-        </div>
-
-        <h4>FEATURES</h4>
-        <ul>
-          <li>A story about identity, faith, ADHD and autism, and where humans come from</li>
-          <li>Hand-made pixel art, every scene drawn in code</li>
-          <li>Real science, real history, real trades - learned by doing, not reading</li>
-          <li>Plays in your browser on phone or PC, no install</li>
-        </ul>
-      </div>
-
-      <a id="sysreq"></a>
-      <h3 class="sec">System Requirements</h3>
-      <div class="sysreq">
-        <div><b>Browser</b><ul><li><strong>Any modern browser</strong> - Chrome, Edge, Firefox, Safari</li><li><strong>Device:</strong> phone, tablet or PC</li><li><strong>Network:</strong> internet to load</li></ul></div>
-        <div><b>Windows download</b><ul><li><strong>OS:</strong> Windows 10 / 11, 64-bit</li><li><strong>Graphics:</strong> any GPU with Vulkan or OpenGL 3.3</li><li><strong>Storage:</strong> 250 MB</li></ul></div>
-      </div>
-    </div>
-
-    <aside class="right">
-      <div class="rbox">
-        <div class="feat"><i>&#9786;</i>Single-player</div>
-        <div class="feat"><i>&#9729;</i>Plays in browser</div>
-        <div class="feat"><i>&#9646;</i>Mobile friendly</div>
-        <div class="feat"><i>&#9998;</i>Progress saves</div>
-      </div>
-      <div class="rbox">
-        <div class="h">Languages:</div>
-        <table class="lang"><tr><th></th><th>Interface</th><th>Full Audio</th><th>Subtitles</th></tr>
-          <tr><td>English</td><td class="ok">&#10004;</td><td></td><td class="ok">&#10004;</td></tr></table>
-      </div>
-      <div class="rbox">
-        <div class="h">Content rating</div>
-        Ages 13+. Mild cartoon violence, mature themes.
-      </div>
-      <div class="rbox">
-        <a class="side-link" href="https://yorick1125.itch.io">Visit the developer page &#9656;</a>
-        <a class="side-link" href="https://www.tiktok.com/@rocketdicer21">Follow the devlog &#9656;</a>
-        <a class="side-link" href="#chapters">All chapters &#9656;</a>
-      </div>
-    </aside>
+<section class="band mid" id="crew"><div class="in">
+  <h2>No phone. No adults. No way home.</h2>
+  <p class="lead">March 13th, 2020. A plane over East Africa falls through a hole in time. Three teenagers have to start the world over.</p>
+  <div class="trio">
+    <div class="kid"><i style="background-image:url(media/v2/chase.webp)"></i><h3>Chase</h3><p>Doesn't know what he wants. Runs at it anyway.</p></div>
+    <div class="kid"><i style="background-image:url(media/v2/luna.webp)"></i><h3>Luna</h3><p>Wants to build a better world. Means it.</p></div>
+    <div class="kid"><i style="background-image:url(media/v2/darwin.webp)"></i><h3>Darwin</h3><p>Knows how everything works. Needs your hands.</p></div>
   </div>
-</main>
+</div></section>
+
+<section class="band" id="play"><div class="in">
+  <div class="mid"><h2>First you run. Then you grow. Then you build.</h2></div>
+  <div class="ways" id="chapters">
+    <div class="way"><video muted loop playsinline preload="none" poster="media/v2/run.webp" data-src="media/v2/run.mp4" aria-label="Chase running and swinging through the jungle"></video><h3>Run</h3><p>Jump, swim, swing and smash through a hunt that races from the Big Bang to today.<b>You learn where humans come from.</b></p><a class="btn" href="play/chase.html">Play Chase, free</a></div>
+    <div class="way"><video muted loop playsinline preload="none" poster="media/v2/grow.webp" data-src="media/v2/grow.mp4" aria-label="Planting the first seeds in Darwin's Garden"></video><h3>Grow</h3><p>Your first seeds will die. Try again. Grow every food a body needs to stay alive.<b>You learn what food really does for you.</b></p><a class="btn" href="play/darwins-garden.html">Play Darwin's Garden, free</a></div>
+    <div class="way"><video muted loop playsinline preload="none" poster="media/v2/build.webp" data-src="media/v2/build.mp4" aria-label="A rocket tips over, gets rebuilt, and launches"></video><h3>Build</h3><p>Wire a house. Start a truck. Launch a rocket. Get it wrong, then get it right.<b>You learn things you can use in real life.</b></p><a class="btn alt" href="#rise">See what you become</a></div>
+  </div>
+</div></section>
+
+<section class="band mid" id="rise">
+  <div class="txt"><h2>Every skill fixes something.</h2><p class="lead">Drag it. This is Theory of Everything, from the first floorboard to a robot that builds homes.</p></div>
+  <div class="house" id="house"><img src="media/v2/house_00.webp" loading="lazy" alt="Darwin's treehouse: broken at first, repaired one skill at a time"></div>
+  <div class="sys">
+    <div class="sysrow"><div class="rank" id="rank">E</div><div><div class="who" id="who">Kid With a Hammer</div><div id="skill">0 of 18 skills</div></div></div>
+    <input type="range" id="lvl" min="0" max="18" value="0" step="1" aria-label="Skills learned">
+    <div class="ends"><span>Day one</span><span>All 18 skills</span></div>
+  </div>
+  <div class="buy"><a class="btn" id="buyToe" href="https://buy.stripe.com/3cIbJ01Sh6rJdsm076bAs03">Get the full story, $0.99</a>
+  <p>One payment in US dollars, all three games. New here? Play the first two free, then decide. <a href="play/theory-of-everything.html">Already bought it?</a></p></div>
+</section>
+
+<section class="band mid" id="labels"><div class="in">
+  <h2>They told you what's wrong with you.</h2>
+  <p class="lead" id="lab">Chase has ADHD. Darwin is autistic. Out here, that's how they survive. Go on, tap the labels.</p>
+  <div class="dusk"><div class="row">
+    <div><span class="name">Chase</span><i style="background-image:url(media/v2/chase.webp)"></i><button class="tag" aria-label="Break the ADHD label">ADHD</button></div>
+    <div><i style="background-image:url(media/v2/luna.webp)"></i></div>
+    <div><span class="name">Darwin</span><i style="background-image:url(media/v2/darwin.webp);transform:scaleX(-1)"></i><button class="tag b" aria-label="Break the autism label">AUTISM</button></div>
+  </div></div>
+</div></section>
+
+<section class="band mid" id="end"><div class="in">
+  <h2>You're not behind. You just haven't started.</h2>
+  <a class="btn" href="play/chase.html">Play free</a>
+  <dl class="facts">
+    <div><dt>Is it really free?</dt><dd>Run and Grow are free, start to finish. Build is $0.99, once. No loot boxes.</dd></div>
+    <div><dt>Where does it run?</dt><dd>In your browser, on a phone or a computer. iPhone and Android apps come later.</dd></div>
+    <div><dt>Who is it for?</dt><dd>Ages 13 and up. Cartoon violence and some heavy themes. In English.</dd></div>
+    <div><dt>What comes next?</dt><dd>Ninja Wrld, Solarpunk 2001 and Jungle Games are in the works.</dd></div>
+  </dl>
+</div></section>
 
 <footer>
-  <div class="in">
-    <span class="brand"><svg class="africa" style="width:26px;height:28px" aria-label="Africa"><use href="#africa"/></svg>UtopAi</span>
-    <div>
-      <p>&copy; 2026 rocketdicer. All rights reserved.</p>
-      <p id="found">How did you find us? <span><button data-src="tiktok">TikTok</button><button data-src="instagram">Instagram</button><button data-src="youtube">YouTube</button><button data-src="friend">A friend</button><button data-src="other">Other</button></span></p>
-      <p>UtopAi is an independent game. All trademarks are property of their respective owners.</p>
-    </div>
-  </div>
+  <nav><a href="https://www.tiktok.com/@rocketdicer21">Watch me build it on TikTok</a><a href="https://yorick1125.itch.io">More from rocketdicer</a></nav>
+  <p id="found">How did you find us? <span><button data-src="tiktok">TikTok</button><button data-src="instagram">Instagram</button><button data-src="youtube">YouTube</button><button data-src="friend">A friend</button><button data-src="other">Other</button></span></p>
+  <p>Made in Montréal. &copy; 2026 rocketdicer. All trademarks belong to their owners.</p>
 </footer>
+<div id="bar"><a class="btn" href="play/chase.html">Play free</a></div>
 
 <script src="source.js"></script>
-<script>
-// Anonymous site counters (no cookies, no ids, no IP stored): one "visit" per browser session + which button got clicked.
-// OFF until SITE_ENDPOINT is set to https://<ref>.supabase.co/functions/v1/track (see godot/server/analytics/README.md).
-const SITE_ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/track';
-const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.protocol === 'file:';
-function siteTrack(e, target){
-  if (TRACK_OFF) return;
-  const body = JSON.stringify({ g: 'site', e, ed: target || 'page', v: '1', p: 'web', d: 0 });
-  // text/plain on purpose: a JSON-typed beacon needs a CORS preflight, which beacons fail, so it was silently dropped.
-  try { navigator.sendBeacon(SITE_ENDPOINT, new Blob([body], { type: 'text/plain' })) || fetch(SITE_ENDPOINT, { method: 'POST', body, keepalive: true }); } catch (_) {}
-}
-if (!sessionStorage.getItem('utopai_visit')) { sessionStorage.setItem('utopai_visit', '1'); siteTrack('visit', new URLSearchParams(location.search).get('ref') === 'share' ? (utopaiSource(), 'share') : 'src-' + utopaiSource()); }   // ?ref=share = came from a shared Darwin's Garden picture
-// optional one-tap question in the footer, asked once per device
-(function(){ const f = document.getElementById('found'); let done = ''; try { done = localStorage.getItem('utopai_found'); } catch (_) {}
-  if (done) { f.hidden = true; return; }
-  f.querySelectorAll('button').forEach(b => b.onclick = () => { siteTrack('found', 'src-' + b.dataset.src); try { localStorage.setItem('utopai_found', '1'); } catch (_) {} f.textContent = 'Thank you!'; }); })();
-// THEORY OF EVERYTHING: Add to Cart -> Stripe Checkout (a Stripe Payment Link). After paying, Stripe sends the
-// buyer to play/theory-of-everything.html?session_id=..., where toe-play checks the payment and opens the game.
-// Paste the Payment Link (https://buy.stripe.com/...) here once it exists. Empty = checkout not open yet.
-const TOE_CHECKOUT = 'https://buy.stripe.com/3cIbJ01Sh6rJdsm076bAs03';
-// Instagram / Facebook / TikTok's in-app browsers block Apple Pay, so on an iPhone inside one of them we hand the
-// checkout to Safari (x-safari-https:// is honoured by iOS 17+), where the Stripe page offers Apple Pay
-// (double-click the side button). If iOS ignores it, the same tab opens Stripe normally after a moment (card works there).
-const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|BytedanceWebview/i.test(navigator.userAgent);
-const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function openCheckout(url){
-  if (IN_APP && IOS && url.startsWith('https://')) {
-    let left = false; const mark = () => { left = true; };
-    document.addEventListener('visibilitychange', mark, { once: true }); addEventListener('pagehide', mark, { once: true });
-    location.href = 'x-safari-' + url;
-    setTimeout(() => { if (!left) location.href = url; }, 1500);
-  } else location.href = url;
-}
-document.getElementById('buyToe').addEventListener('click', ev => {
-  ev.preventDefault();
-  siteTrack('click', 'theory-of-everything');   // its href is #chapters, so the click listener below can't see it
-  if (TOE_CHECKOUT) { openCheckout(TOE_CHECKOUT); return; }
-  const m = document.getElementById('buyMsg'); m.hidden = false;
-  m.textContent = 'Checkout opens soon - secure payment by Stripe, then play right away in your browser.';
-});
-const TARGETS = [['play/chase.html','chase'], ['play/darwins-garden.html','darwins-garden'], ['buy.stripe.com','theory-of-everything'],
-  ['tiktok.com','devlog'], ['yorick1125.itch.io','developer']];
-document.addEventListener('click', ev => {
-  const a = ev.target.closest('a[href]'); if (!a) return;
-  const hit = TARGETS.find(([k]) => a.href.includes(k)); if (hit) siteTrack('click', hit[1]);
-});
-let trailerCounted = false;
-document.getElementById('trailer').addEventListener('play', ev => {
-  if (!trailerCounted && ev.isTrusted && !ev.target.muted) { trailerCounted = true; siteTrack('click', 'trailer'); }
-});
-document.getElementById('trailer').addEventListener('volumechange', ev => {
-  if (!trailerCounted && !ev.target.muted) { trailerCounted = true; siteTrack('click', 'trailer'); }
-});
-
-// Media strip: trailer first, then screenshots. Clicking swaps the stage, like a store page.
-const SHOTS = ["14_chase_run","04_chase_vine_swing","01_title","03_seat_21D","05_snake","06_sunset_walk","07_telescope",
-  "08_first_planting","09_first_card","10_everything_we_grew","12_toe_blueprint","13_toe_painting","no_labels_crack"];
-const stage = document.getElementById('stage'), strip = document.getElementById('strip');
-const video = document.getElementById('trailer');
-if (matchMedia('(max-width: 960px)').matches && (video.currentSrc || '').endsWith('/trailer.mp4')) { video.src = 'media/trailer_mobile.mp4'; }
-function select(btn, item){
-  strip.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-  if (item === 'trailer'){
-    if (!stage.contains(video)){ stage.replaceChildren(video); }
-    video.play().catch(()=>{});
-  } else {
-    video.pause();
-    const img = new Image(); img.src = 'media/' + item + '.jpg'; img.alt = '';
-    stage.replaceChildren(img);
-  }
-}
-function add(item, thumb, isVideo){
-  const b = document.createElement('button');
-  if (isVideo) b.className = 'play';
-  b.innerHTML = '<img alt="" loading="lazy" decoding="async" src="media/' + thumb + '.jpg">';
-  b.onclick = () => select(b, item);
-  strip.appendChild(b); return b;
-}
-add('trailer','poster',true).classList.add('on');
-SHOTS.forEach(s => add(s, s));
-document.querySelectorAll('.shots3 img').forEach(img => img.onclick = () => {
-  const name = img.getAttribute('src').replace('media/','').replace('.jpg','');
-  const b = [...strip.querySelectorAll('button')].find(x => x.innerHTML.includes(name));
-  if (b){ select(b, name); window.scrollTo({top:0, behavior:'smooth'}); }
-});
-</script>
+<script src="landing.js"></script>
 </body>
 </html>
