@@ -127,7 +127,7 @@ function toePack() {
   if (c && /^[a-f0-9]{32}$/.test(c)) { try { localStorage.setItem('utopai_toe_claim', c); } catch (e) {} history.replaceState(null, '', location.pathname); }
   let claim = c; try { claim = claim || localStorage.getItem('utopai_toe_claim'); } catch (e) {}
   const stop = (t) => { document.getElementById('toe-gate').innerHTML = t; document.getElementById('toe-gate').style.display = 'flex'; return new Promise(() => {}); };
-  if (!sid && !claim) return stop('<b>Theory of Everything</b><span>Get it for $0.99 to play - Chapters 0, 1 and 2 in your browser.</span><a href="' + BUY_URL + '">Get it</a>');
+  if (!sid && !claim) return stop('<b>Theory of Everything</b><span>Get it for $4.99 to play - Chapters 0, 1 and 2 in your browser.</span><a href="' + BUY_URL + '">Get it</a>');
   if (!PLAY_ENDPOINT) return stop('<b>Thank you!</b><span>Your purchase is saved on this device. The game opens here very soon - come back to this page.</span>');
   if (q) stop('<b>Opening your gift...</b><span>One second - confirming with Stripe.</span>');
   return fetch(PLAY_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': PLAY_KEY }, body: JSON.stringify(sid ? { session_id: sid } : { claim }) })
