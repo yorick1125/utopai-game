@@ -112,7 +112,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"darwins-garden.pck":13908792,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"darwins-garden.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"darwins-garden.pck":13915460,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"darwins-garden.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -216,6 +216,17 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	</body>
+	<!-- build-21768b417abf --><script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') addEventListener('load', () => setTimeout(() => {
+  if (!navigator.onLine) return;
+  (async () => {
+    const reg = await navigator.serviceWorker.register('../sw.js'); await reg.update();
+    const next = reg.installing || reg.waiting;   // a new version: let it take over first
+    if (next) await new Promise((ok) => { const on = () => { if (/activated|redundant/.test(next.state)) ok(); }; next.addEventListener('statechange', on); on(); });
+    reg.active.postMessage({ keep: 'play/darwins-garden.html' });
+  })().catch(() => {});
+}, 12000));
+</script>
+</body>
 </html>
 
