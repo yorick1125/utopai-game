@@ -110,9 +110,10 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<script id="dpr">if (devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { get: () => 2, configurable: true });</script>
+		<script src="small.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"chase.pck":23719224,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"chase.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"small","experimentalVK":false,"fileSizes":{"chase.pck":27207380,"small.wasm":21680094},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"chase.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -216,7 +217,7 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<!-- build-5ade2f90d6ef --><script>
+	<!-- build-174f363b3a15 --><script>
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') addEventListener('load', () => setTimeout(() => {
   if (!navigator.onLine) return;
   (async () => {

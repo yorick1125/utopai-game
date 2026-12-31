@@ -1,12 +1,12 @@
 // OFFLINE PLAY for the free games on the site (written to <site>/sw.js by tools/site_games.mjs, which fills in BUILD and FILES).
 // Online the newest version always wins: the page comes from the network, and files are only taken from the copy on the
 // device when that copy belongs to the very same build. The paid game is never kept: it is not in FILES.
-const BUILD = 'build-5ade2f90d6ef';
-const FILES = {"play/chase.pck":"dfd9ea133e86","play/darwins-garden.pck":"151f6220e0b9","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.audio.position.worklet.js":"be33985bc716","play/index.audio.worklet.js":"5b476a9c9ce6","play/index.icon.png":"f8ef1ae2214c","play/index.js":"33c94cb3175f","play/index.png":"3cb4495c0b98","play/index.wasm":"fc74679e3b97","play/music/after_chase/title_blanguage.ogg":"706e2506be10","play/music/bedtime/bedtime_boogie.ogg":"8723977e4248","play/music/ending/fatihah.ogg":"3a4913c28ab4","play/music/farm/farm_euphoria.ogg":"35742b304260","play/music/future/future_inthefuture.ogg":"1b53ab6e2b0d","play/music/harvest/harvest_girigiri.ogg":"5afaaef340aa","play/music/hunt/hunt_kankan.ogg":"c14c3d1994d6","play/music/hunt/hunt_oriental_trap.ogg":"3b5d8814c6e8","play/music/hunt/hunt_raining.ogg":"4d9b760b3a25","play/music/luna/luna_latin.ogg":"6457aa2f040f","play/music/plane/plane_timegear.ogg":"ea8b91de3b62","play/music/quiz/quiz_personalityquiz.ogg":"065f18eceb8d","play/music/stars/stars_lucki.ogg":"0739ca9d5b12","play/music/title/title_master_of_minds.ogg":"c7c7ddee61c8","play/music/vision_elijah/vision_phase_vox.ogg":"1477bd463ada","play/music/vision_luna/vision_loat.ogg":"18965bd17d7e","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113"};            // path from the site's root -> hash of its content
+const BUILD = 'build-174f363b3a15';
+const FILES = {"play/chase.pck":"47384b8f73f7","play/darwins-garden.pck":"151f6220e0b9","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.audio.position.worklet.js":"be33985bc716","play/index.audio.worklet.js":"5b476a9c9ce6","play/index.icon.png":"f8ef1ae2214c","play/index.js":"33c94cb3175f","play/index.png":"3cb4495c0b98","play/index.wasm":"fc74679e3b97","play/music/after_chase/title_blanguage.ogg":"706e2506be10","play/music/bedtime/bedtime_boogie.ogg":"8723977e4248","play/music/ending/fatihah.ogg":"3a4913c28ab4","play/music/farm/farm_euphoria.ogg":"35742b304260","play/music/future/future_inthefuture.ogg":"1b53ab6e2b0d","play/music/harvest/harvest_girigiri.ogg":"5afaaef340aa","play/music/hunt/hunt_kankan.ogg":"c14c3d1994d6","play/music/hunt/hunt_oriental_trap.ogg":"3b5d8814c6e8","play/music/hunt/hunt_raining.ogg":"4d9b760b3a25","play/music/luna/luna_latin.ogg":"6457aa2f040f","play/music/plane/plane_timegear.ogg":"ea8b91de3b62","play/music/quiz/quiz_personalityquiz.ogg":"065f18eceb8d","play/music/stars/stars_lucki.ogg":"0739ca9d5b12","play/music/title/title_master_of_minds.ogg":"c7c7ddee61c8","play/music/vision_elijah/vision_phase_vox.ogg":"1477bd463ada","play/music/vision_luna/vision_loat.ogg":"18965bd17d7e","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113"};            // path from the site's root -> hash of its content
 const ROOT = new URL('./', self.location).href, BOX = 'utopai-offline';
 const PAGES = { 'play/chase.html': ['Chase', 'play/chase.pck'], 'play/darwins-garden.html': ["Darwin's Garden", 'play/darwins-garden.pck'] };
-// Darwin's Garden runs on its own lighter engine (play/small.*, tools/garden_light.mjs); it only shares the pictures of index.*
-const ENGINE = (page) => { const light = page === 'play/darwins-garden.html' && !!FILES['play/small.wasm'];
+// The free games run on their own lighter engine (play/small.*, tools/garden_light.mjs); they only share the pictures of index.*
+const ENGINE = () => { const light = !!FILES['play/small.wasm'];
   return Object.keys(FILES).filter((f) => light ? f.startsWith('play/small.') || /^play\/index\..*png$/.test(f) : f.startsWith('play/index.')); };
 const key = (f) => ROOT + f + '?h=' + (FILES[f] || 'page');
 let stale = false;                  // the page on screen is newer than this worker: stay out of its way
@@ -15,7 +15,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 async function keep(page) {
-  const box = await caches.open(BOX), want = [...ENGINE(page), PAGES[page][1]];
+  const box = await caches.open(BOX), want = [...ENGINE(), PAGES[page][1]];
   for (const f of want) {
     if (await box.match(key(f))) continue;
     const r = await fetch(ROOT + f, { cache: 'no-cache' });          // asks "still the same?": no second download when it is
