@@ -40,12 +40,23 @@ box-shadow:inset 0 4px #fff0b0,inset 0 -6px #e0953a,0 0 0 4px #3b1d14,0 10px 0 4
 .top>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:9px;font:600 24px/1 var(--px);text-decoration:none;text-shadow:0 2px #0b1028}
 .brand svg{width:28px;height:30px}.sol{display:grid;place-items:center;width:44px;height:44px}.sol svg{width:24px}
 #snd{width:44px;height:44px;border:0;background:none;padding:10px}.tools{display:flex;align-items:center}
-.say{position:absolute;z-index:2;left:0;right:0;top:max(9.5svh,66px);text-align:center;padding:0 18px;pointer-events:none;text-shadow:0 3px #0c1a33,0 0 26px rgba(8,18,44,.65)}
-.say h1{font-size:clamp(43px,12.2vw,92px);line-height:.96}.say p{display:inline-block;margin-top:14px;padding:6px 14px 7px;background:#0f1630c9;font-size:clamp(16px,2vw,21px);font-weight:600;text-shadow:none}
+.say{position:absolute;z-index:2;left:0;right:0;top:max(9.5svh,66px);text-align:center;padding:0 18px;pointer-events:none;color:#eaf6ff;text-shadow:0 0 3px #06101f,2px 0 #06101f,-2px 0 #06101f,0 -2px #06101f,0 4px #06101f,0 0 18px rgba(50,220,255,.95),0 0 44px rgba(50,220,255,.65),0 0 80px rgba(177,138,255,.5)}
+.say h1{font-size:clamp(43px,12.2vw,92px);line-height:.96}.say p{display:inline-block;margin-top:14px;padding:9px 20px 10px;font-size:clamp(16px,2vw,21px);font-weight:600}
 .go{position:absolute;z-index:3;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}
 .go a{pointer-events:auto;width:min(320px,82vw);min-height:70px;font-size:31px}.go p{margin-top:22px;font-size:15px;font-weight:600;text-shadow:0 2px #1a152a}
-#hint{position:absolute;z-index:2;left:50%;top:46%;transform:translateX(-50%);white-space:nowrap;font:600 23px/1 var(--px);background:#0f1630e0;padding:12px 18px 14px;box-shadow:0 0 0 3px #7de4d0;pointer-events:none;transition:opacity .3s}
+#hint{position:absolute;z-index:2;left:50%;top:46%;transform:translateX(-50%);white-space:nowrap;font:600 23px/1 var(--px);padding:14px 22px 16px;pointer-events:none;transition:opacity .3s}
 #hint.off{opacity:0}
+
+/* glowing windows: the title, the hint and the three "Play free" buttons */
+.glowin{--glow:#32dcff;--ice:#eaf6ff;color:var(--ice);border:2px solid #3866a0;background-color:#0b1c33;background-repeat:no-repeat;background-origin:border-box;
+background-image:linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(var(--glow),var(--glow)),linear-gradient(#0b1c33,#06101f);
+background-size:16px 3px,3px 16px,16px 3px,3px 16px,16px 3px,3px 16px,16px 3px,3px 16px,100% 100%;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%,0 0;
+box-shadow:0 0 0 2px rgba(6,16,31,.8),0 0 20px rgba(50,220,255,.55),inset 0 0 20px rgba(79,216,255,.2);text-shadow:0 0 10px rgba(79,216,255,.65)}
+.btn.glowin{border-color:#4fd8ff;background-image:linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),linear-gradient(var(--ice),var(--ice)),radial-gradient(ellipse 65% 90% at 50% 112%,rgba(177,138,255,.6),transparent 72%),linear-gradient(#1b6390,#0b1c33 62%,#101525);
+background-size:16px 3px,3px 16px,16px 3px,3px 16px,16px 3px,3px 16px,16px 3px,3px 16px,100% 100%,100% 100%;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%,0 0,0 0;
+box-shadow:0 0 0 3px rgba(6,16,31,.85),0 0 26px 4px rgba(50,220,255,.7),0 0 60px rgba(177,138,255,.35),inset 0 0 24px rgba(50,220,255,.4);text-shadow:0 3px #06101f,0 0 14px var(--glow);transition:transform .12s,box-shadow .2s}
+.btn.glowin:hover{box-shadow:0 0 0 3px rgba(6,16,31,.85),0 0 38px 8px rgba(50,220,255,.9),0 0 80px rgba(177,138,255,.5),inset 0 0 30px rgba(50,220,255,.6)}
+.btn.glowin:active{transform:translateY(3px);box-shadow:0 0 0 3px rgba(6,16,31,.85),0 0 16px rgba(50,220,255,.6),inset 0 0 34px rgba(50,220,255,.7)}
 
 /* 2. the three */
 #crew{background:linear-gradient(#1a152a,#12132b);overflow:hidden}
@@ -123,9 +134,9 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
       </svg></a>
     </div>
   </div>
-  <div class="say"><h1>Start with nothing. Become someone.</h1><p>You just fell a million years into the past.</p></div>
-  <div id="hint">Tap to jump</div>
-  <div class="go"><a class="btn" href="play/chase.html" id="cta">Play free</a><p>No download. Runs right here in your browser.</p></div>
+  <div class="say"><h1>Start with nothing. Become someone.</h1><p class="glowin">You just fell a million years into the past.</p></div>
+  <div id="hint" class="glowin">Tap to jump</div>
+  <div class="go"><a class="btn glowin" href="play/chase.html" id="cta">Play free</a><p>No download. Runs right here in your browser.</p></div>
 </section>
 
 <section class="band mid" id="crew"><div class="in">
@@ -171,7 +182,7 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
 
 <section class="band mid" id="end"><div class="in">
   <h2>You're not behind. You just haven't started.</h2>
-  <a class="btn" href="play/chase.html">Play free</a>
+  <a class="btn glowin" href="play/chase.html">Play free</a>
   <dl class="facts">
     <div><dt>Is it really free?</dt><dd>Run and Grow are free, start to finish. Build is $4.99, once. No loot boxes.</dd></div>
     <div><dt>Where does it run?</dt><dd>In your browser, on a phone or a computer. iPhone and Android apps come later.</dd></div>
@@ -185,7 +196,7 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
   <p id="found">How did you find us? <span><button data-src="tiktok">TikTok</button><button data-src="instagram">Instagram</button><button data-src="youtube">YouTube</button><button data-src="friend">A friend</button><button data-src="other">Other</button></span></p>
   <p>Made in Montréal. &copy; 2026 rocketdicer. All trademarks belong to their owners.</p>
 </footer>
-<div id="bar"><a class="btn" href="play/chase.html">Play free</a></div>
+<div id="bar"><a class="btn glowin" href="play/chase.html">Play free</a></div>
 
 <script src="source.js"></script>
 <script src="landing.js"></script>
