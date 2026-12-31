@@ -1,8 +1,8 @@
 // OFFLINE PLAY for the games on the site (written to <site>/sw.js by tools/site_games.mjs, which fills in BUILD and FILES).
 // Online the newest version always wins: the page comes from the network, and files are only taken from the copy on the
 // device when that copy belongs to the very same build.
-const BUILD = 'build-d9bf25740afc';
-const FILES = {"play/chase.pck":"9df8adfc67d6","play/darwins-garden.pck":"b5f72e1c8554","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.icon.png":"f8ef1ae2214c","play/index.png":"3cb4495c0b98","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113","play/theory-of-everything.pck":"f63e397110c2"};            // path from the site's root -> hash of its content
+const BUILD = 'build-f3ea0825f21e';
+const FILES = {"play/chase.pck":"ab0138241b76","play/darwins-garden.pck":"619b1a0689e3","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.icon.png":"f8ef1ae2214c","play/index.png":"3cb4495c0b98","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113","play/theory-of-everything.pck":"d04dd323f025"};            // path from the site's root -> hash of its content
 const ROOT = new URL('./', self.location).href, BOX = 'utopai-offline';
 const PAGES = { 'play/chase.html': ['Chase', 'play/chase.pck'], 'play/darwins-garden.html': ["Darwin's Garden", 'play/darwins-garden.pck'],
   'play/theory-of-everything.html': ['Theory of Everything', 'play/theory-of-everything.pck'] };
