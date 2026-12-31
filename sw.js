@@ -1,11 +1,12 @@
-// OFFLINE PLAY for the free games on the site (written to <site>/sw.js by tools/site_games.mjs, which fills in BUILD and FILES).
+// OFFLINE PLAY for the games on the site (written to <site>/sw.js by tools/site_games.mjs, which fills in BUILD and FILES).
 // Online the newest version always wins: the page comes from the network, and files are only taken from the copy on the
-// device when that copy belongs to the very same build. The paid game is never kept: it is not in FILES.
-const BUILD = 'build-9ab02998c064';
-const FILES = {"play/chase.pck":"3645024c074e","play/darwins-garden.pck":"6fa88bd81bc4","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.audio.position.worklet.js":"be33985bc716","play/index.audio.worklet.js":"5b476a9c9ce6","play/index.icon.png":"f8ef1ae2214c","play/index.js":"33c94cb3175f","play/index.png":"3cb4495c0b98","play/index.wasm":"fc74679e3b97","play/music/after_chase/title_blanguage.ogg":"fe4ebb1e67f9","play/music/bedtime/bedtime_boogie.ogg":"49db1d4d731f","play/music/ending/fatihah.ogg":"e0c9b8f62ec6","play/music/farm/farm_euphoria.ogg":"7fe4e4ac32be","play/music/future/future_inthefuture.ogg":"191c0c3a3bfe","play/music/harvest/harvest_girigiri.ogg":"52e7ade878c8","play/music/hunt/hunt_kankan.ogg":"152ede6e52bd","play/music/hunt/hunt_oriental_trap.ogg":"41b7f59daa05","play/music/hunt/hunt_raining.ogg":"283efcb20fb5","play/music/luna/luna_latin.ogg":"4ec73a95834e","play/music/plane/plane_timegear.ogg":"0ede08d6b2bf","play/music/quiz/quiz_personalityquiz.ogg":"ae77657c75ef","play/music/stars/stars_lucki.ogg":"2c6b211d9b6c","play/music/title/title_master_of_minds.ogg":"d5f98a772e4d","play/music/vision_elijah/vision_phase_vox.ogg":"b7d6313ec365","play/music/vision_luna/vision_loat.ogg":"50a14ce50a5a","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113"};            // path from the site's root -> hash of its content
+// device when that copy belongs to the very same build.
+const BUILD = 'build-d9bf25740afc';
+const FILES = {"play/chase.pck":"9df8adfc67d6","play/darwins-garden.pck":"b5f72e1c8554","play/index.apple-touch-icon.png":"278d81b2db7e","play/index.icon.png":"f8ef1ae2214c","play/index.png":"3cb4495c0b98","play/small.audio.position.worklet.js":"be33985bc716","play/small.audio.worklet.js":"5b476a9c9ce6","play/small.js":"cb0f813d8e5a","play/small.wasm":"d8d890e9c113","play/theory-of-everything.pck":"f63e397110c2"};            // path from the site's root -> hash of its content
 const ROOT = new URL('./', self.location).href, BOX = 'utopai-offline';
-const PAGES = { 'play/chase.html': ['Chase', 'play/chase.pck'], 'play/darwins-garden.html': ["Darwin's Garden", 'play/darwins-garden.pck'] };
-// The free games run on their own lighter engine (play/small.*, tools/garden_light.mjs); they only share the pictures of index.*
+const PAGES = { 'play/chase.html': ['Chase', 'play/chase.pck'], 'play/darwins-garden.html': ["Darwin's Garden", 'play/darwins-garden.pck'],
+  'play/theory-of-everything.html': ['Theory of Everything', 'play/theory-of-everything.pck'] };
+// The engine is play/small.*; index.* are only pictures
 const ENGINE = () => { const light = !!FILES['play/small.wasm'];
   return Object.keys(FILES).filter((f) => light ? f.startsWith('play/small.') || /^play\/index\..*png$/.test(f) : f.startsWith('play/index.')); };
 const key = (f) => ROOT + f + '?h=' + (FILES[f] || 'page');

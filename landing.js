@@ -1,7 +1,7 @@
-// The landing page (index.html): counters + checkout, the little playable game on the first screen, the treehouse
+// The landing page (index.html): counters, the little playable game on the first screen, the treehouse
 // slider and the breakable labels. Art in media/v2/ is exported from the game itself (scripts/canopy.gd, prey.gd, toe_stage.gd).
 {
-// ---------- counters + checkout (anonymous, no cookies) ----------
+// ---------- counters (anonymous, no cookies) ----------
 const SITE_ENDPOINT = 'https://wkjmqtanrbowngbsfqlw.supabase.co/functions/v1/track';
 const TRACK_OFF = !SITE_ENDPOINT || navigator.webdriver || location.protocol === 'file:';
 const siteTrack = (e, target) => {
@@ -22,18 +22,7 @@ const found = $('#found');
 if (store('utopai_found')) found.hidden = true;
 found.querySelectorAll('button').forEach(b => b.onclick = () => { siteTrack('found', 'src-' + b.dataset.src); store('utopai_found', '1'); found.textContent = 'Thank you!'; });
 
-// Instagram / TikTok in-app browsers block Apple Pay: on an iPhone hand the checkout to Safari (iOS 17+), else same tab.
-const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|BytedanceWebview/i.test(navigator.userAgent);
-const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-$('#buyToe').addEventListener('click', ev => {
-  if (!(IN_APP && IOS)) return;
-  const url = ev.currentTarget.href; ev.preventDefault();
-  let left = false; const mark = () => { left = true; };
-  document.addEventListener('visibilitychange', mark, { once: true }); addEventListener('pagehide', mark, { once: true });
-  location.href = 'x-safari-' + url;
-  setTimeout(() => { if (!left) location.href = url; }, 1500);
-});
-const TARGETS = [['play/chase.html', 'chase'], ['play/darwins-garden.html', 'darwins-garden'], ['buy.stripe.com', 'theory-of-everything'],
+const TARGETS = [['play/chase.html', 'chase'], ['play/darwins-garden.html', 'darwins-garden'], ['play/theory-of-everything.html', 'theory-of-everything'],
   ['tiktok.com', 'devlog'], ['yorick1125.itch.io', 'developer']];
 document.addEventListener('click', ev => {
   const a = ev.target.closest('a[href]'); if (!a) return;
