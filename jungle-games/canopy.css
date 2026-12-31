@@ -1,0 +1,25 @@
+/* A still landscape and a single column of choices. */
+:root {
+  color-scheme: dark;
+  --ink: #fff9e9;
+  --gold: #ffdb99;
+  --fern: #b0e3c4;
+  --muted: #c5dbce;
+  --surface: rgba(7, 35, 32, .86);
+  --line: rgba(190, 232, 203, .24);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+}
+body.landing, body.chase, body.battle { margin: 0; color: var(--ink); font: 500 16px/1.4 var(--sans); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.landing { min-height: 100vh; min-height: 100svh; background: #02040a; overflow: hidden; }
+.landing main { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4.2vh 5vw 6vh; text-align: center; }
+.studio { font-size: 13px; font-weight: 650; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; color: var(--fern); }
+.landing h1 { font: 400 clamp(56px,min(8.4vw,14vh),148px)/.95 var(--serif); letter-spacing: -.045em; margin: .10em 0 0; text-shadow: 0 4px 34px #000c; }
+.landing em { color: var(--gold); }
+.landing nav { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px,20vw,380px); width: min(1240px,90vw); }
+.landing a { display: flex; gap: 18px; align-items: center; justify-content: center; padding: 20px 24px; border: 1px solid rgba(255,219,153,.45); border-radius: 18px; color: var(--muted); background: rgba(6,20,26,.72); backdrop-filter: blur(12px); font-size: 15px; text-align: left; text-decoration: none; transition: background .2s,border-color .2s,transform .2s; }
+.landing a:hover, .landing a:focus-visible { background: #14453c; border-color: var(--gold); transform: translateY(-3px); }
+.landing a svg { width: 34px; height: 34px; fill: none; stroke: var(--gold); stroke-width: 1.7; stroke-linecap: round; flex: none; }
+.landing a b { display: block; color: var(--ink); font: 650 23px/1.35 var(--sans); }
+@media (max-width: 800px) { .landing nav { grid-template-columns: 1fr; gap: 12px; } }

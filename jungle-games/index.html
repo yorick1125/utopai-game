@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jungle Games</title>
+<link rel="stylesheet" href="canopy.css">
+</head>
+<body class="landing">
+<main>
+  <header>
+    <div class="studio">Utopai</div>
+    <h1>Jungle <em>Games</em></h1>
+  </header>
+  <nav aria-label="Choose a game">
+    <a href="chase/index.html">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M3 28h30M5 23h26M8 18a10 10 0 0 1 20 0M18 4v-2M6 9 4 7m26 2 2-2M3 16H1m32 0h2"/>
+      </svg>
+      <span><b>Single player</b>Free roam or a timed run</span>
+    </a>
+    <a href="battle-royale/index.html">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M4 10 13 6l10 4 9-4v21l-9 4-10-4-9 4zM13 6v21m10-17v21M6 22q4-9 10-5t13-3" stroke-linejoin="round"/>
+      </svg>
+      <span id="br"><b>Multiplayer</b>Battle royale, 24 players</span>
+    </a>
+  </nav>
+</main>
+<script src="edition.js" onerror="window.JG_EDITION = null"></script>
+<script>/* the free page online: no rooms with friends until the membership exists (UtopAi/docs/MONEY.md), so it says what it is. edition.js is only written by tools/web.mjs */
+if (window.JG_EDITION && JG_EDITION.online === false) document.getElementById('br').innerHTML = '<b>Battle royale</b>You against 23 computer players';</script>
+<script src="three.r128.min.js"></script>
+<script src="earth.js"></script>
+<script src="earth-art.js" async></script>
+<script>EARTH.low = .10; EARTH.open();</script>
+</body>
+</html>

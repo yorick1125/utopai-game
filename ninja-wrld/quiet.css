@@ -1,0 +1,135 @@
+/* Warm glass against the dusk skyline. Keep the centre clear for play. */
+:root, body.compete {
+  --green:#99e6d4; --sys:#ade0ee; --violet:#c6b8ef; --text:#d4e7ea;
+  --red:#ffa38c; --btc:#f4c47e; --glass:rgba(7,24,35,.93); --hairline:rgba(175,226,220,.24);
+  --read:system-ui,"Segoe UI",sans-serif;
+}
+#start {
+  background:linear-gradient(90deg,#041723 0%,rgba(5,23,36,.91) 23%,rgba(4,20,30,.73) 39%,rgba(5,18,30,.05) 65%),
+    linear-gradient(0deg,rgba(3,17,26,.48),transparent 42%);
+  padding:5vh 5vw 9vh 6vw; box-sizing:border-box; font-family:var(--read);
+}
+#start>* {flex-shrink:0; box-sizing:border-box}
+#start::after,#start .logo h1::before,#start .logo h1::after,.sysbox::before,.sysbox::after{content:none}
+#cyberBg{display:none}
+#start .sysline{display:flex;align-items:center;gap:12px;color:#f5cd9d;opacity:1;font:600 11px var(--read);letter-spacing:.22em;margin-bottom:15px}
+#start .sysline::before{animation:none;width:38px;height:1px;background:#efc68d;margin:0;box-shadow:none}
+#start .logo h1{font-size:clamp(35px,min(6.4vw,11vh),94px);font-weight:900;letter-spacing:-.06em;line-height:1.08;
+  color:#fff8e9;text-shadow:0 3px 14px #03102166}
+#start .logo .cp{padding:0;background:none;color:#a1dfd5;letter-spacing:.5em;text-shadow:none;font-size:clamp(13px,1.5vw,21px);clip-path:none}
+#start .logo .cp i{color:inherit;text-shadow:none}
+#start h2{font:500 12px var(--read);color:var(--text);letter-spacing:.14em;margin:12px 0 clamp(16px,4vh,42px);text-shadow:none}
+#start .btns,#start .shelf{width:min(430px,42vw);max-width:none;margin:0;display:flex;gap:10px}
+#start .btns{display:flex;flex-wrap:wrap}
+#start .btns:not(.modes) .btn{margin-top:10px}
+#start .btns.modes {margin-bottom:16px;flex-wrap:nowrap}
+#start .btns .btn,.ov .btn,#zen .btn {box-sizing:border-box;border-radius:9px;box-shadow:none;letter-spacing:.06em;
+  font:700 16px var(--read);border:1px solid var(--hairline);text-shadow:none;transition:background-color .25s ease,border-color .25s ease}
+#start .btns .btn {margin:0;padding:12px 14px;flex:1;min-width:0;background:#102f3e;color:#def1f3}
+#start .btns .train {background:#a4e4d3;color:#082d31}
+#start .btns .compete {background:#233c5c;color:#e0eeff}
+#start .btns .btn small {font:500 10px/1.5 var(--read);letter-spacing:.06em;margin-top:5px;opacity:.9}
+#start .btns .btn.reset {font-size:12px;flex:none;background:transparent}
+#start .btns .btn:hover {border-color:#eece99}
+#start .btns .train:hover{background:#b9ecdf}
+#start .btns .btn:disabled{opacity:.65;cursor:wait}
+:is(button,summary):focus-visible {outline:2px solid #ffd899;outline-offset:3px}
+#start .shelf {display:block;border-top:1px solid var(--hairline)}
+#start .shelf[open]{padding-bottom:14px}
+summary{display:flex;justify-content:space-between;gap:18px;align-items:center;cursor:pointer;list-style:none;color:#dae9ec;padding:12px 2px;font:550 15px var(--read)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:#a4e4d3;font:400 20px/1 var(--read)}
+details[open]>summary::after{content:'−'}
+#start .shelf p,#start .shelf .keys{font:400 14px/1.6 var(--read);color:#d3e4eb;max-width:100%;margin:8px 0}
+#start .shelf p b {color:#a5e2d3!important}
+#start .shelf p+p,body:not(.touch) #start #instructions .keys.desktoponly {display:block!important}
+#start #extras #nwMeta{margin:12px 0 0;gap:8px;max-width:100%}
+#start #extras #nwMeta button{font:600 12px var(--read);border:1px solid var(--hairline);background:#122d3e;color:var(--text);padding:9px}
+#start #extras #nwBeta{position:static;width:fit-content;display:block;background:none;color:#a7c9cf;font:500 10px var(--read);padding:10px 0 0}
+.sysbox,#nwPanel .box,#online .panel{border:1px solid var(--hairline);box-shadow:0 14px 40px #01182348;border-radius:14px;background:var(--glass)}
+#stats {top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));transform:none;position:fixed;z-index:12;
+  box-sizing:border-box;padding:0 14px;width:auto;max-height:calc(100dvh - 86px);overflow-y:auto;touch-action:pan-y}
+#stats[open]{padding-bottom:12px;width:min(305px,92vw)}
+#stats summary {font-size:14px}
+#stats[open] summary{border-bottom:1px solid var(--hairline);margin-bottom:12px}
+#stats .who,#stats .wal b,#sys .big,#floorTag,#rank,#wallet,#zen .zt,.ov h1,#exitTag,body.compete #rank,body.compete #floorTag {text-shadow:none;box-shadow:none}
+#stats .who{color:#fff5df;font:700 22px var(--read)}
+#stats .cls,#stats .stat .fx{display:block;color:#a8cbd3;font:400 12px/1.45 var(--read)}
+#stats .wal{display:flex}
+#stats .stat {margin:9px 0}
+#stats .stat .row span,#stats .stat .row b{color:#e5f3f4}
+#stats .stat .bar i,#sage .bar i{background:#84cdbc;box-shadow:none}
+#stats .stat.sage .bar i,#sage .bar i{background:#ebba79}
+#stats #elements button{font:600 12px var(--read);border-radius:6px}
+#stats #elements button.on{box-shadow:none}
+#stats #elements button small{font:400 9px var(--read)}
+#hud {font-variant-numeric:tabular-nums}
+#hud #floorTag{font:700 clamp(14px,1.7vw,20px) var(--read);letter-spacing:.04em;color:#e6efe9}
+#hud #floorTag small,#hud #rank,#hud #elemTag{font:500 12px var(--read);vertical-align:2px;margin-left:4px;letter-spacing:0}
+#hud #rank,#hud #elemTag{border:0;padding:0 2px}
+#hud #obj,#hud #toast,body #nwToast,#hud #prompt:not(:empty),body #aimHint{background:rgba(3,22,31,.82);border:1px solid var(--hairline);border-radius:8px;
+  box-shadow:none;text-shadow:none;color:#e1f1ef;font:500 14px/1.4 var(--read);letter-spacing:0}
+#hud #obj{padding:6px 10px;max-width:min(335px,65vw)}
+#hud #toast,body #nwToast,#hud #prompt:not(:empty){padding:7px 13px;width:max-content;max-width:88vw;white-space:normal;text-align:center}
+#hud #sage .bar,#hud #detect .bar{height:4px;border-radius:4px}
+#hud #time,#hud #wallet {font-size:14px}
+#hud #time{opacity:.75}
+body #aimHint:empty,body #nwToast:empty,body #toast:empty{display:none!important}
+#hud #exitTag{font:700 14px var(--read);letter-spacing:.04em}
+#hud .tag{transition:opacity .25s ease}
+#hud .tag i{width:8px;height:8px;border-width:1px}
+#hud .rtag .warn{font-size:24px}
+#hud .rtag .tip{font-size:14px}
+#hud #duelHud .low i,.ov .go{animation:none}
+#hud #duelHud .low .h i{background:#ffad88}
+#hud #duelHud .h,#hud #duelHud .w{border-radius:5px}
+#hud #duelHud .h{height:8px}
+#hud #duelHud .w i{box-shadow:none}
+#hud #duelHud .l .h i{background:#77d5c2}
+#hud #duelHud .r .h i{background:#e99479}
+#hud #duelHud .w{height:3px}
+body #flash,body #hurt,body #duelHurt{background:radial-gradient(ellipse,transparent 58%,rgba(231,102,63,.29));transition:opacity .35s}
+body #nwHit{inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffd99e;width:15px;height:15px;
+  border-radius:3px;background:none;transition:opacity .18s}
+body #rush,body #duelSay {width:fit-content;max-width:86vw;padding:10px 20px;border-radius:12px;background:var(--glass);
+  box-shadow:0 8px 20px #04132033;border:1px solid var(--hairline)}
+body #rush b,body #duelSay b,.duelOdds b {font:700 clamp(16px,2.2vw,25px) var(--read);letter-spacing:.04em;text-shadow:none}
+body #rush span,body #duelSay span{font:500 14px var(--read);color:#fff5df;text-shadow:none}
+body #rush.pop b{animation:none}
+#cod.win,#cod.lose {width:fit-content;max-width:90vw;height:auto;box-sizing:border-box;left:50%;right:auto;margin:0;padding:16px 30px;
+  border-radius:14px;border:1px solid var(--hairline);background:var(--glass);transform:translate(-50%,-50%);animation:none;transition:opacity .3s ease}
+#cod::before,#cod::after{content:none}
+#cod.on{opacity:1}
+#cod.off{opacity:0}
+#cod.on #codT,#codT{animation:none;font-size:clamp(30px,4vw,50px);letter-spacing:.09em;padding:0;color:#a6e6cd;text-shadow:none}
+#cod.lose #codT{color:#f4b59e}
+#codS{font:500 14px/1.45 var(--read);text-align:center;letter-spacing:.04em}
+#sys,#sys.show{transform:translate(-50%,-50%);box-sizing:border-box}
+#sys .big{font-size:clamp(24px,3vw,36px)}
+#sys .tap{color:#b0d7dc}
+body #nwPanel .box{max-height:86dvh;overflow:auto;touch-action:pan-y;box-sizing:border-box}
+@media (max-width:800px),(max-height:530px) {
+  #start{padding:52px 5vw 64px}
+  #start .btns,#start .shelf{width:48vw}
+  #start .btns .btn{font-size:14px;padding:9px}
+  #start .btns .btn small {font-size:9px}
+  #start .sysline{display:none}
+  #start .logo h1{font-size:min(6vw,46px)}
+  #start .logo .cp{font-size:11px}
+  #start .btns.modes{margin:14px 0}
+  #hud #obj{font-size:12px}
+  #stats {right:10px;top:10px}
+  #hud #prompt:not(:empty){font-size:12px}
+}
+@media (orientation:portrait) {
+  #start{justify-content:flex-start;padding:45dvh 6vw 88px;background:linear-gradient(0deg,#051925 0%,#051925fa 33%,rgba(4,22,34,.74) 54%,transparent 75%)}
+  #start .btns,#start .shelf {width:100%}
+  #start .logo h1{font-size:min(11.5vw,65px)}
+  #start .sysline,#start h2:not(:has(#demoTag:not(.hidden))) {display:none}
+  #start .btns.modes{margin:18px 0}
+  #stats summary{font-size:12px}
+  #start:has(details[open]){background:linear-gradient(0deg,#051925 0%,#051925ee 64%,rgba(4,22,34,.63))}
+}
+@media (prefers-reduced-motion:reduce) {
+  body *,body *::before,body *::after{transition:none!important;animation:none!important}
+}

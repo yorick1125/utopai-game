@@ -1,0 +1,1 @@
+window.NW_EDITION = {"music":false,"online":false,"demo":false,"maxCompete":100,"maxTrain":100,"storeUrl":"https://yorick1125.itch.io/ninja-wrld","name":"web","eggs":false};

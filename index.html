@@ -70,6 +70,9 @@ box-shadow:0 0 0 3px rgba(6,16,31,.85),0 0 26px 4px rgba(50,220,255,.7),0 0 60px
 .way{display:flex;flex-direction:column}.way video{width:100%;aspect-ratio:4/5;object-fit:cover;background:#0b2b33;box-shadow:0 0 0 5px #0a2430,0 0 0 9px #2d8c80,0 18px 0 5px rgba(4,20,28,.5)}
 .way h3{margin-top:34px;font-size:38px}.way p{margin:10px 0 24px;color:#cfeee4;flex:1}.way b{display:block;color:var(--gold);font-weight:600;margin-top:8px}.way .btn{width:100%;font-size:24px;padding-inline:12px}
 
+/* 3b. the two big ones, for a computer */
+#big{background:linear-gradient(#24153c,#0d1430 30%,#24153c)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:54px;text-align:center}.pair .way img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 5px #0b1330,0 0 0 9px #4d5fb5,0 18px 0 5px rgba(4,8,28,.5)}
+
 /* 4. the house */
 #rise{background:linear-gradient(#0f3f48,#2b1c4d 18%,#3a2150 70%,#24153c);padding-left:0;padding-right:0}
 #rise .txt{padding:0 20px}.house{position:relative;max-width:1080px;margin:40px auto 0;aspect-ratio:1080/660;background:#241b3c}
@@ -106,7 +109,7 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#0d0c2000,#0d0c20 42%);text-align:center;transform:translateY(120%);transition:transform .3s;pointer-events:none}
 #bar.on{transform:none}#bar a{pointer-events:auto;width:min(420px,100%);min-height:56px;font-size:24px}
 @media(min-width:860px){#bar{display:none}}
-@media(max-width:859px){.ways{grid-template-columns:1fr;gap:72px;max-width:440px;margin-inline:auto}.facts{grid-template-columns:1fr 1fr}
+@media(max-width:859px){.ways,.pair{grid-template-columns:1fr;gap:72px;max-width:440px;margin-inline:auto}.facts{grid-template-columns:1fr 1fr}
 .trio{gap:6px;margin-top:40px}.kid i{width:112px;height:112px}.kid h3{font-size:24px}.kid p{font-size:15px;line-height:1.4}.row div{width:116px}.row i{margin-left:-5px}.buy .btn{font-size:22px;padding-inline:18px}}
 @media(max-height:680px){.say{top:52px}.say h1{font-size:clamp(34px,6.2vh,42px)}.say p{margin-top:8px;font-size:15px;padding:4px 10px 5px}#hint{top:auto;bottom:132px;font-size:18px;padding:8px 14px 10px}.go a{min-height:58px;font-size:26px}.go p{margin-top:16px;font-size:14px}}
 @media(max-height:480px){#hero{min-height:320px}.say{top:44px}.say h1{font-size:30px}.say p{display:none}#hint{bottom:auto;top:92px}.go{bottom:12px}.go a{min-height:52px}.go p{display:none}}
@@ -170,6 +173,15 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
   <p>The whole game, all 18 skills. New here? <a href="play/chase.html">Start with Chase.</a></p></div>
 </section>
 
+<section class="band mid" id="big"><div class="in">
+  <h2>Got a computer? Go bigger.</h2>
+  <p class="lead">Two games in 3D. They need a mouse and a keyboard.</p>
+  <div class="pair">
+    <div class="way"><img src="media/v2/jungle-games.webp" width="1120" height="630" loading="lazy" alt="Fighters throwing fire, water and air between giant trees"><h3>Jungle Games</h3><p>Hunt, forage and swing through the trees, or be the last one standing out of 24.<b>Fill the Biodeck: 23 animals, 11 plants.</b></p><a class="btn" href="jungle-games/">Play Jungle Games, free</a></div>
+    <div class="way"><img src="media/v2/ninja-wrld.webp" width="1120" height="630" loading="lazy" alt="Chase with his guard up in a neon octagon"><h3>Ninja Wrld</h3><p>One tower, 100 floors. Fists first, then blades, then guns.<b>Reach the top.</b></p><a class="btn" href="ninja-wrld/">Play Ninja Wrld, free</a></div>
+  </div>
+</div></section>
+
 <section class="band mid" id="labels"><div class="in">
   <h2>They told you what's wrong with you.</h2>
   <p class="lead" id="lab">Chase has ADHD. Darwin is autistic. Out here, that's how they survive. Go on, tap the labels.</p>
@@ -185,9 +197,9 @@ footer nav a,#found button{display:inline-flex;align-items:center;min-height:44p
   <a class="btn glowin" href="play/chase.html">Play free</a>
   <dl class="facts">
     <div><dt>Is it really free?</dt><dd>Yes. Every game, start to finish, and every future update. No loot boxes.</dd></div>
-    <div><dt>Where does it run?</dt><dd>In your browser, on a phone or a computer. iPhone and Android apps come later.</dd></div>
+    <div><dt>Where does it run?</dt><dd>In your browser, on a phone or a computer. Jungle Games and Ninja Wrld need a computer. iPhone and Android apps come later.</dd></div>
     <div><dt>Who is it for?</dt><dd>Ages 13 and up. Cartoon violence and some heavy themes. In English.</dd></div>
-    <div><dt>What comes next?</dt><dd>Ninja Wrld, Solarpunk 2001 and Jungle Games are in the works.</dd></div>
+    <div><dt>What comes next?</dt><dd>Solarpunk 2001 is in the works.</dd></div>
   </dl>
 </div></section>
 
