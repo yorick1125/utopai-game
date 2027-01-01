@@ -30,9 +30,15 @@ const POSE = {
   lift:[-.1, .3, 0, -2.8, .3, -.2, -.3, -.4, -1.2, -.2, .1, .4, .2, -.1, .4, 0], tired:[.95, 0, .1, .1, .25, -.25, .1, -.25, -.25, -.7, .15, 1.1, -.3, -.15, .9, -.2], limp:[-.35, 0, 0, .2, 1.1, -.3, .2, -1.1, -.3, -.25, .25, .5, -.1, -.25, .6, 0]
 };
 const poser = () => ({ q:POSE.calm.slice(), w:0, to(name, k){ const g = POSE[name]; for (let i = 0; i < 16; i++) this.q[i] += (g[i] - this.q[i]) * k; } });
+// The player rig is indexed right-to-left and its origin is at the soles.
+const rig = YOU.model, playerPose = {
+  body:rig.body, head:rig.head, shL:rig.arms[1], shR:rig.arms[0],
+  elL:rig.elbows[1], elR:rig.elbows[0], hipL:rig.legs[1], hipR:rig.legs[0],
+  knL:rig.knees[1], knR:rig.knees[0]
+};
 function wear(p, q, w, spin){                                           // p = the joints, w = how much of the pose counts
   const s = (j, x, y, z) => { const r = j.rotation; r.set(lerpK(r.x, x, w), y == null ? r.y : lerpK(r.y, y, w), z == null ? r.z : lerpK(r.z, z, w)); };
-  s(p.body, q[0], q[1] + (spin || 0), q[2]); s(p.shL, q[3], 0, q[4]); s(p.elL, q[5]); s(p.shR, q[6], 0, q[7]); s(p.elR, q[8]); s(p.hipL, q[9], 0, q[10]); s(p.knL, q[11]); s(p.hipR, q[12], 0, q[13]); s(p.knR, q[14]); p.body.position.y = lerpK(p.body.position.y, .76 + q[15], w); if (p.head) p.head.rotation.x = lerpK(p.head.rotation.x, -q[0] * .5, w);
+  s(p.body, q[0], q[1] + (spin || 0), q[2]); s(p.shL, q[3], 0, q[4]); s(p.elL, q[5]); s(p.shR, q[6], 0, q[7]); s(p.elR, q[8]); s(p.hipL, q[9], 0, q[10]); s(p.knL, q[11]); s(p.hipR, q[12], 0, q[13]); s(p.knR, q[14]); p.body.position.y = lerpK(p.body.position.y, (p === playerPose ? 0 : .76) + q[15], w); if (p.head) p.head.rotation.x = lerpK(p.head.rotation.x, -q[0] * .5, w);
 }
 
 // ---------------------------------------------------------------- what it looks like
@@ -95,6 +101,9 @@ css.textContent = `#cBoss{position:fixed;left:50%;top:14px;transform:translateX(
 #cBoss b{display:block;font-size:19px;letter-spacing:.04em;font-weight:700;margin-bottom:5px} #cBoss .b{height:12px;background:#0b0710c9;border-radius:7px;overflow:hidden;position:relative} #cBoss .b i,#cBoss .b u{position:absolute;inset:0;transform-origin:left;border-radius:7px} #cBoss .b u{background:#ffe9d0;transition:transform .5s .15s} #cBoss .b i{background:linear-gradient(#ff7a5a,#c81f3a)}
 #cBoss .s{height:5px;width:70%;margin:5px auto 0;background:#0b0710a8;border-radius:4px;overflow:hidden} #cBoss .s i{display:block;height:100%;background:#ffd24a;transform-origin:left} #cLife{margin-top:7px;font-size:23px;line-height:1;color:#ff6170;letter-spacing:3px} #cLife span{color:#ffffff45}
 #cHits{position:fixed;right:34px;top:38%;z-index:6;display:none;text-align:right;pointer-events:none;color:#fff;font-family:var(--sans,system-ui);text-shadow:0 2px 6px #000b;font-size:17px;font-weight:700} #cHits b{display:block;font-size:58px;line-height:.95;font-weight:800} #cHits .f{height:5px;width:120px;margin:7px 0 0 auto;background:#0b0710a8;border-radius:4px;overflow:hidden} #cHits .f i{display:block;height:100%;background:#58d5ff;transform-origin:left} #cHits.on b{color:#8be6ff}
+body.summitCut :is(.hud,#sage,#cBoss,#cKeys,#lock,#lines){visibility:hidden}
+body.summitCut :is(#elems,#mute,#bStatus,#pzBtn){opacity:0!important}
+body.summitCut::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;border-block:8vh solid #090711;box-shadow:inset 0 0 14vmin #18072588}
 #cKeys{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:6;display:none;pointer-events:none;background:#071d18c9;border-radius:12px;padding:12px 16px;color:#e9fff4;font:15px/1.75 var(--sans,system-ui)} #cKeys b{color:#ffd84a;font-weight:700;display:inline-block;min-width:112px} body.clash #arrow,body.clash #dist,body.clash #vBar,body.clash #lock{display:none!important}
 @media (max-width:760px),(max-height:480px){#cKeys{display:none!important}#cHits{top:26%;right:14px}#cHits b{font-size:38px}#cBoss b{font-size:15px}}`;
 document.head.appendChild(css);
@@ -106,12 +115,48 @@ function draw(){ const f = f3(), s = [Math.ceil(f.hp), f.st | 0, V.hearts, C.hit
 
 // ---------------------------------------------------------------- the fight begins and ends
 const mine = poser(), his = poser();
+function endIntro(){
+  if (!C.intro) return;
+  C.intro = 0;
+  document.body.classList.remove('summitCut');
+  camera.fov = 66;
+  camera.updateProjectionMatrix();
+}
+function summitCamera(){
+  const f = f3(), t = C.intro, d = toHim(v1);
+  const shot = (back, across, height, focus, fov) => {
+    camera.position.set(f.pos.x - v1.x * back + v1.z * across, floor() + height,
+                        f.pos.z - v1.z * back - v1.x * across);
+    camera.lookAt(f.pos.x, floor() + focus, f.pos.z);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  };
+  if (t < 1.05){
+    const k = smooth(t / 1.05);
+    shot(d + 3 - k, 2.25 - k * 1.15, .65 + k * .8, 1.4, 50 - k * 10);
+  } else if (t < 2.25){
+    const k = 1 - Math.exp(-5 * (t - 1.05));
+    shot(3.4 - k * 1.35, .8 - k * .55, 1.25 + k * .44, 1.93, 44 - k * 9);
+  } else {
+    const k = smooth((t - 2.25) / .75);
+    shot(d + 4, 5 - k * 2, 1.1 + 2 * k, 1.2, 49 + k * 17);
+  }
+}
 C.start = function(){
+  const opening = !C.on && !quietMotion.matches && !/(clash|volcano)(test|shot)/.test(HASH);
   C.clear(); C.on = true; root.visible = true; const f = f3(), a = V.arena(), k = V.k; Object.assign(C, { hits:0, flow:0, act:null, inv:1, buf:0, next:0, guard:false, ringT:0, spin:0, air:0, stomp:false }); C.ring.length = 0;
   Object.assign(f, { hp:HEALTH[k], max:HEALTH[k], st:0, state:'calm', t:1.6, n:0, y:0, vy:0, hit:0, poise:0, open:false, kind:'', left:0, shot:0, rage:false, pose:'calm', face:0, held:0 }); f.pos.set(a.x, a.y, a.z); f.m.g.visible = true; f.m.g.position.copy(f.pos); f.m.g.rotation.set(0, 0, 0);
+  if (opening){
+    toHim(v1);
+    f.face = Math.atan2(-v1.x, -v1.z);
+    cam.yaw = f.face + .3;
+    cam.pitch = .2;
+    C.intro = STEP;
+    document.body.classList.add('summitCut');
+  }
   Object.assign(SAGE.cost, COST); SAGE.v = Math.max(SAGE.v, 60); ecd.fill(0); shown = ''; screen(true); draw(); FUN.stop = FUN.slow = 0;
 };
-C.clear = function(){ C.on = false; C.act = null; C.guard = false; for (const p of [stars, sweeps, waves, columns, marks, cracks, chunks, bolts, orbs]) for (const m of p.all) m.visible = false; C.shots.length = 0; C.ring.length = 0; trail2.visible = bubble.visible = shell.visible = false; Object.assign(SAGE.cost, JUNGLE_COST); if (P.state === 'clash') P.state = 'air'; screen(false); };
+C.clear = function(){ endIntro(); C.on = false; C.act = null; C.guard = false; for (const p of [stars, sweeps, waves, columns, marks, cracks, chunks, bolts, orbs]) for (const m of p.all) m.visible = false; C.shots.length = 0; C.ring.length = 0; trail2.visible = bubble.visible = shell.visible = false; Object.assign(SAGE.cost, JUNGLE_COST); if (P.state === 'clash') P.state = 'air'; screen(false); };
 C.stop = () => { C.clear(); root.visible = false; };
 
 // ---------------------------------------------------------------- hurting him, hurting you
@@ -282,22 +327,31 @@ C.step = function(dt){                                                 // called
 // he and you, drawn: once per frame
 function dress(dt){
   const f = f3(), A = C.act, parts = f.m.parts; shell.material.uniforms.h.value *= Math.max(0, 1 - dt * 9);
-  his.to(f.hit > 0 && f.state === 'calm' ? 'ouch' : f.pose, Math.min(1, dt * (f.state === 'lunge' || f.pose === 'slash' || f.pose === 'smash' ? 30 : 13))); wear(parts, his.q, 1, f.state === 'ko' ? f.t * 5 : 0); const g = f.m.g; g.position.set(f.pos.x, f.pos.y + f.y + (f.state === 'calm' ? .10 + Math.sin(V.t * 2.4) * .06 : 0), f.pos.z); g.rotation.set(f.state === 'ko' ? f.t * 4 : 0, f.face, 0); if (f.state === 'tell'){ g.position.x += Math.sin(V.t * 71) * .025; }
+  his.to(f.hit > 0 && f.state === 'calm' ? 'ouch' : f.pose, Math.min(1, dt * (f.state === 'lunge' || f.pose === 'slash' || f.pose === 'smash' ? 30 : 13))); wear(parts, his.q, 1, f.state === 'ko' ? f.t * 5 : 0); if (C.intro) parts.head.rotation.x += .18 * Math.sin(C.intro * Math.PI / 1.5); const g = f.m.g; g.position.set(f.pos.x, f.pos.y + f.y + (f.state === 'calm' ? .10 + Math.sin(V.t * 2.4) * .06 : 0), f.pos.z); g.rotation.set(f.state === 'ko' ? f.t * 4 : 0, f.face, 0); if (f.state === 'tell'){ g.position.x += Math.sin(V.t * 71) * .025; }
   heart(v1); shell.visible = f.state === 'guard' || shell.material.uniforms.a.value > .02; shell.material.uniforms.a.value += ((f.state === 'guard' ? 1 : 0) - shell.material.uniforms.a.value) * Math.min(1, dt * 12); shell.position.copy(v1); shell.scale.setScalar(1.75); shell.rotation.y += dt * .6; if (bubble.visible){ bubble.position.copy(v1); bubble.scale.setScalar(1.85); }
-  if (!dt) return wear(H, mine.q, mine.w, 0); if (Math.random() < (f.rage ? .9 : .35)) dots.add(f.pos.x + rand(-.4, .4), f.pos.y + f.y + rand(.2, 2), f.pos.z + rand(-.4, .4), 0, rand(1, 3), 0, f.rage ? 0xff2838 : 0x6a2cff, rand(.3, .6), .6); if (C.flow > 0 && Math.random() < .9) dots.add(P.pos.x + rand(-.3, .3), P.pos.y + rand(.1, 1.7), P.pos.z + rand(-.3, .3), 0, rand(2, 4), 0, 0x3fc8ff, rand(.35, .7), .45);
+  if (!dt) return wear(playerPose, mine.q, mine.w, 0); if (Math.random() < (f.rage ? .9 : .35)) dots.add(f.pos.x + rand(-.4, .4), f.pos.y + f.y + rand(.2, 2), f.pos.z + rand(-.4, .4), 0, rand(1, 3), 0, f.rage ? 0xff2838 : 0x6a2cff, rand(.3, .6), .6); if (C.flow > 0 && Math.random() < .9) dots.add(P.pos.x + rand(-.3, .3), P.pos.y + rand(.1, 1.7), P.pos.z + rand(-.3, .3), 0, rand(2, 4), 0, 0x3fc8ff, rand(.35, .7), .45);
   let name = null, spin = 0; if (A) name = A.k === 'strike' ? A.t < A.go ? 'dive' : STRING[A.i][0] : A.k === 'parry' ? 'block' : A.k === 'dodge' ? 'slip' : A.k === 'stomp' ? 'stomp' : A.k === 'homing' ? 'spin' : A.k === 'finish' ? A.t < .5 ? 'raise' : 'dive' : { air:'wheel', fire:'knee', earth:A.t < .56 ? 'raise' : 'smash', water:A.t < .18 ? 'pull' : 'sweep' }[A.e]; else if (C.ouch > 0) name = 'ouch'; else if (P.state === 'ground' && hspd() < .8) name = 'ready';
   if (A && A.k === 'strike' && A.i === 4 && A.t >= A.go) spin = smooth((A.t - A.go) / .2) * TAU; if (A && (A.k === 'homing' || A.e === 'air')) spin = C.spin; if (A && A.k === 'strike' && A.go < .06 && A.t < A.go) name = STRING[A.i][0];
-  mine.w += ((name ? 1 : 0) - mine.w) * Math.min(1, dt * (name ? 30 : 10)); if (name) mine.to(name, Math.min(1, dt * 26)); if (mine.w > .02) wear(H, mine.q, mine.w, spin);
+  mine.w += ((name ? 1 : 0) - mine.w) * Math.min(1, dt * (name ? 30 : 10)); if (name) mine.to(name, Math.min(1, dt * 26)); if (mine.w > .02) wear(playerPose, mine.q, mine.w, spin);
 }
 const animBase = animHero; animHero = function(dt){ animBase(dt); if (!C.on || !V.on) return; dress(paused ? 0 : dt); if (!paused) fxStep(dt); draw(); };
 const stepWas = step; step = function(dt){
-  if (!live()) return stepWas(dt); input(dt); const c = keys.KeyC, m = touchMed, e = keys.KeyE; keys.KeyC = touchMed = keys.KeyE = false; const jet = mouseFire, q = keys.KeyQ, two = keys.Digit2; mouseFire = keys.KeyQ = keys.Digit2 = false; stepWas(dt); keys.KeyC = c; touchMed = m; keys.KeyE = e; mouseFire = jet; keys.KeyQ = q; keys.Digit2 = two;
+  if (!live()) return stepWas(dt);
+  if (C.intro){
+    if (C.intro < 1.05 && C.intro + dt >= 1.05) snd('block');
+    C.intro += dt;
+    if (C.intro < 3 && !mouseGrab && !touchGrab && !mouseFire && !keys.KeyE && !keys.KeyC && !touchMed && P.jumpBuf <= 0) return;
+    endIntro();
+  }
+  input(dt); const c = keys.KeyC, m = touchMed, e = keys.KeyE; keys.KeyC = touchMed = keys.KeyE = false; const jet = mouseFire, q = keys.KeyQ, two = keys.Digit2; mouseFire = keys.KeyQ = keys.Digit2 = false; stepWas(dt); keys.KeyC = c; touchMed = m; keys.KeyE = e; mouseFire = jet; keys.KeyQ = q; keys.Digit2 = two;
 };
-const castWas = castEl; castEl = function(i){ if (live()){ if (!paused) C.cast(i); return; } castWas(i); };
+const castWas = castEl; castEl = function(i){ if (live()){ if (!paused){ endIntro(); C.cast(i); } return; } castWas(i); };
 // the camera keeps both of you in the picture. Your own look around is kept for a moment
 const camWas = updCamera; let side = .4;
 updCamera = function(dt){
-  if (!live()) return camWas(dt); const f = f3(), A = C.act, d = toHim(v1), close = clamp(1 - d / 9, 0, 1); cam.idle += dt; side += ((A && A.k === 'finish' ? 1.1 : .30 + close * .45) - side) * Math.min(1, dt * 2.5);
+  if (!live()) return camWas(dt);
+  if (C.intro) return summitCamera();
+  const f = f3(), A = C.act, d = toHim(v1), close = clamp(1 - d / 9, 0, 1); cam.idle += dt; side += ((A && A.k === 'finish' ? 1.1 : .30 + close * .45) - side) * Math.min(1, dt * 2.5);
   if (cam.idle > .7){ const want = Math.atan2(-v1.x, -v1.z) + side, e = Math.atan2(Math.sin(want - cam.yaw), Math.cos(want - cam.yaw)); cam.yaw += e * Math.min(1, dt * (d < 1.5 ? .6 : 2.6)); cam.pitch += (.20 + close * .06 - cam.pitch) * Math.min(1, dt * 2); }
   const y = Math.max(floor(), (P.pos.y * .6 + (f.pos.y + Math.min(f.y, 3)) * .4)); const mid = f.state === 'ko' ? .2 : .42; v2.set(lerpK(P.pos.x, f.pos.x, mid), y + 1.25, lerpK(P.pos.z, f.pos.z, mid)); cam.tgt.lerp(v2, Math.min(1, dt * 9)); const D = 5.6 + d * .44, cp = Math.cos(cam.pitch);
   camera.position.set(cam.tgt.x + Math.sin(cam.yaw) * cp * D, Math.max(floor() + .5, cam.tgt.y + Math.sin(cam.pitch) * D), cam.tgt.z + Math.cos(cam.yaw) * cp * D); if (shakeA > 0){ if (!quietMotion.matches){ camera.position.x += rand(-1, 1) * shakeA * .16; camera.position.y += rand(-1, 1) * shakeA * .16; } shakeA = Math.max(0, shakeA - dt * 1.7); } camera.lookAt(cam.tgt); const fov = A && (A.k === 'finish' || A.e === 'fire') ? 60 : 66; camera.fov += (fov - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix();
